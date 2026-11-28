@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=7" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -26,7 +26,7 @@
     </div>
   </header>
 
-  <!-- Google 帳號驗證閘門 -->
+  <!-- Google 帳號驗證閘門（登入後完全隱藏） -->
   <section id="adminAuthGate" class="container admin-gate-wrap">
     <div class="panel admin-auth-card">
       <h2>請先登入管理員 Google 帳號</h2>
@@ -36,116 +36,122 @@
     </div>
   </section>
 
-  <!-- 左邊設定、右邊即時預覽（登入後顯示） -->
+  <!-- 左邊設定、右邊即時預覽（左右等高、一頁免捲動） -->
   <main id="adminWorkspace" class="container" hidden>
-    <!-- 左側：底圖上傳、測試資料、座標滑桿 -->
     <section class="panel form-panel">
-      <div class="section-header">
-        <h2>1. 上傳本期新底圖</h2>
-        <button type="button" id="btnAdminResetBg" class="ghost-btn">恢復預設底圖</button>
-      </div>
-      <div class="admin-upload-box">
-        <input type="file" id="adminBgUpload" accept="image/*" />
-        <small>僅供你在此頁面預覽對齊，不會直接改動業務端正式版。</small>
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab-btn active" data-tab="layout">📐 底圖與座標調整</button>
+        <button type="button" class="admin-tab-btn" data-tab="sample">✏️ 測試文字內容</button>
       </div>
 
-      <div class="section-header with-action">
-        <h2>2. 欄位座標與字級微調</h2>
-        <button type="button" id="btnAdminResetCoords" class="ghost-btn">重設預設座標</button>
-      </div>
-      <div class="admin-grid-two">
-        <label class="admin-slider">
-          <span>日期左右 (X): <strong id="valDateX">664</strong></span>
-          <input type="range" data-coord="dateX" min="300" max="940" step="2" value="664" />
-        </label>
-        <label class="admin-slider">
-          <span>日期上下 (Y): <strong id="valDateY">528</strong></span>
-          <input type="range" data-coord="dateY" min="350" max="700" step="2" value="528" />
-        </label>
-        <label class="admin-slider">
-          <span>通訊處＋姓名 (Y): <strong id="valHeroY">638</strong></span>
-          <input type="range" data-coord="heroY" min="450" max="850" step="2" value="638" />
-        </label>
-        <label class="admin-slider">
-          <span>通訊處＋姓名大小: <strong id="valHeroSize">104</strong></span>
-          <input type="range" data-coord="heroSize" min="60" max="130" step="2" value="104" />
-        </label>
-        <label class="admin-slider">
-          <span>商品名稱 (Y): <strong id="valProductY">746</strong></span>
-          <input type="range" data-coord="productY" min="550" max="950" step="2" value="746" />
-        </label>
-        <label class="admin-slider">
-          <span>商品名稱大小: <strong id="valProductSize">74</strong></span>
-          <input type="range" data-coord="productSize" min="40" max="100" step="2" value="74" />
-        </label>
-        <label class="admin-slider">
-          <span>保費＋年期 (Y): <strong id="valDealY">846</strong></span>
-          <input type="range" data-coord="dealY" min="650" max="1050" step="2" value="846" />
-        </label>
-        <label class="admin-slider">
-          <span>保費＋年期大小: <strong id="valDealSize">70</strong></span>
-          <input type="range" data-coord="dealSize" min="40" max="100" step="2" value="70" />
-        </label>
-        <label class="admin-slider">
-          <span>客戶背景起點 (Y): <strong id="valBgY">1002</strong></span>
-          <input type="range" data-coord="bgY" min="850" max="1200" step="2" value="1002" />
-        </label>
-        <label class="admin-slider">
-          <span>客戶背景高度: <strong id="valBgMaxH">146</strong></span>
-          <input type="range" data-coord="bgMaxH" min="80" max="320" step="4" value="146" />
-        </label>
-        <label class="admin-slider">
-          <span>成交關鍵起點 (Y): <strong id="valKeyY">1222</strong></span>
-          <input type="range" data-coord="keyY" min="1050" max="1450" step="2" value="1222" />
-        </label>
-        <label class="admin-slider">
-          <span>成交關鍵高度: <strong id="valKeyMaxH">470</strong></span>
-          <input type="range" data-coord="keyMaxH" min="200" max="580" step="4" value="470" />
-        </label>
+      <!-- 分頁 1：底圖與座標調整 -->
+      <div id="tabLayout">
+        <div class="section-header">
+          <h2>1. 上傳本期新底圖</h2>
+          <button type="button" id="btnAdminResetBg" class="ghost-btn">恢復預設底圖</button>
+        </div>
+        <div class="admin-upload-box">
+          <input type="file" id="adminBgUpload" accept="image/*" />
+        </div>
+
+        <div class="section-header with-action">
+          <h2>2. 欄位座標與字級微調</h2>
+          <button type="button" id="btnAdminResetCoords" class="ghost-btn">重設預設座標</button>
+        </div>
+        <div class="admin-grid-two">
+          <label class="admin-slider">
+            <span>日期左右 (X): <strong id="valDateX">664</strong></span>
+            <input type="range" data-coord="dateX" min="300" max="940" step="2" value="664" />
+          </label>
+          <label class="admin-slider">
+            <span>日期上下 (Y): <strong id="valDateY">528</strong></span>
+            <input type="range" data-coord="dateY" min="350" max="700" step="2" value="528" />
+          </label>
+          <label class="admin-slider">
+            <span>通訊處＋姓名 (Y): <strong id="valHeroY">638</strong></span>
+            <input type="range" data-coord="heroY" min="450" max="850" step="2" value="638" />
+          </label>
+          <label class="admin-slider">
+            <span>通訊處＋姓名大小: <strong id="valHeroSize">104</strong></span>
+            <input type="range" data-coord="heroSize" min="60" max="130" step="2" value="104" />
+          </label>
+          <label class="admin-slider">
+            <span>商品名稱 (Y): <strong id="valProductY">746</strong></span>
+            <input type="range" data-coord="productY" min="550" max="950" step="2" value="746" />
+          </label>
+          <label class="admin-slider">
+            <span>商品名稱大小: <strong id="valProductSize">74</strong></span>
+            <input type="range" data-coord="productSize" min="40" max="100" step="2" value="74" />
+          </label>
+          <label class="admin-slider">
+            <span>保費＋年期 (Y): <strong id="valDealY">846</strong></span>
+            <input type="range" data-coord="dealY" min="650" max="1050" step="2" value="846" />
+          </label>
+          <label class="admin-slider">
+            <span>保費＋年期大小: <strong id="valDealSize">70</strong></span>
+            <input type="range" data-coord="dealSize" min="40" max="100" step="2" value="70" />
+          </label>
+          <label class="admin-slider">
+            <span>客戶背景起點 (Y): <strong id="valBgY">1002</strong></span>
+            <input type="range" data-coord="bgY" min="850" max="1200" step="2" value="1002" />
+          </label>
+          <label class="admin-slider">
+            <span>客戶背景高度: <strong id="valBgMaxH">146</strong></span>
+            <input type="range" data-coord="bgMaxH" min="80" max="320" step="4" value="146" />
+          </label>
+          <label class="admin-slider">
+            <span>成交關鍵起點 (Y): <strong id="valKeyY">1222</strong></span>
+            <input type="range" data-coord="keyY" min="1050" max="1450" step="2" value="1222" />
+          </label>
+          <label class="admin-slider">
+            <span>成交關鍵高度: <strong id="valKeyMaxH">470</strong></span>
+            <input type="range" data-coord="keyMaxH" min="200" max="580" step="4" value="470" />
+          </label>
+        </div>
       </div>
 
-      <div class="section-header with-action">
-        <h2>3. 測試文字（模擬業務輸入）</h2>
-      </div>
-      <div class="poster-form">
-        <div class="form-row two-col">
+      <!-- 分頁 2：測試文字內容 -->
+      <div id="tabSample" hidden>
+        <div class="poster-form">
+          <div class="form-row two-col">
+            <label class="field">
+              <span>日期</span>
+              <input type="text" id="adminDate" />
+            </label>
+            <label class="field">
+              <span>通訊處</span>
+              <input type="text" id="adminBranch" />
+            </label>
+          </div>
+          <div class="form-row two-col">
+            <label class="field">
+              <span>姓名</span>
+              <input type="text" id="adminName" value="陳佳穎" />
+            </label>
+            <label class="field">
+              <span>商品名稱</span>
+              <input type="text" id="adminProduct" />
+            </label>
+          </div>
+          <div class="form-row two-col">
+            <label class="field">
+              <span>保費</span>
+              <input type="text" id="adminPremium" />
+            </label>
+            <label class="field">
+              <span>年期</span>
+              <input type="text" id="adminTerm" />
+            </label>
+          </div>
           <label class="field">
-            <span>日期</span>
-            <input type="text" id="adminDate" />
+            <span>客戶背景</span>
+            <textarea id="adminBackground" rows="2"></textarea>
           </label>
           <label class="field">
-            <span>通訊處</span>
-            <input type="text" id="adminBranch" />
+            <span>成交關鍵</span>
+            <textarea id="adminKey" rows="3"></textarea>
           </label>
         </div>
-        <div class="form-row two-col">
-          <label class="field">
-            <span>姓名</span>
-            <input type="text" id="adminName" value="陳佳穎" />
-          </label>
-          <label class="field">
-            <span>商品名稱</span>
-            <input type="text" id="adminProduct" />
-          </label>
-        </div>
-        <div class="form-row two-col">
-          <label class="field">
-            <span>保費</span>
-            <input type="text" id="adminPremium" />
-          </label>
-          <label class="field">
-            <span>年期</span>
-            <input type="text" id="adminTerm" />
-          </label>
-        </div>
-        <label class="field">
-          <span>客戶背景</span>
-          <textarea id="adminBackground" rows="2"></textarea>
-        </label>
-        <label class="field">
-          <span>成交關鍵</span>
-          <textarea id="adminKey" rows="3"></textarea>
-        </label>
       </div>
 
       <div class="admin-actions">
@@ -159,7 +165,7 @@
     <!-- 右側：即時預覽區 -->
     <section class="panel preview-panel">
       <div class="section-header">
-        <h2>即時預覽（隨左側調整同步更新）</h2>
+        <h2>即時預覽</h2>
         <span class="ratio-badge">A4 直式 (1240×1754)</span>
       </div>
       <div class="preview-stage">
@@ -169,8 +175,8 @@
     </section>
   </main>
 
-  <script src="assets/bg-data.js?v=5"></script>
-  <script src="poster-core.js?v=5"></script>
-  <script src="admin.js?v=5"></script>
+  <script src="assets/bg-data.js?v=7"></script>
+  <script src="poster-core.js?v=7"></script>
+  <script src="admin.js?v=7"></script>
 </body>
 </html>

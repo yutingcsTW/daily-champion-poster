@@ -183,6 +183,18 @@ document.getElementById('btnAdminCopyConfig').addEventListener('click', () => {
   }
 });
 
+document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document
+      .querySelectorAll('.admin-tab-btn')
+      .forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    document.getElementById('tabLayout').hidden = tab !== 'layout';
+    document.getElementById('tabSample').hidden = tab !== 'sample';
+  });
+});
+
 initTestValues();
 syncAdminSliders();
 mountGoogleButton();
