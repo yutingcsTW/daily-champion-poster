@@ -25,7 +25,7 @@ body {
 .topbar {
   background: #0f2342;
   color: #ffffff;
-  padding: 16px 20px;
+  padding: 10px 20px;
   box-shadow: 0 2px 10px rgba(15, 35, 66, 0.15);
 }
 
@@ -34,15 +34,31 @@ body {
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
 .topbar h1 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 700;
+}
+
+.top-admin-link {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.top-admin-link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .subtitle {
@@ -53,18 +69,18 @@ body {
 
 .container {
   max-width: 1180px;
-  margin: 20px auto;
-  padding: 0 16px 36px;
+  margin: 12px auto;
+  padding: 0 16px 16px;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: 14px;
   align-items: start;
 }
 
 .panel {
   background: var(--surface);
   border-radius: var(--radius);
-  padding: 20px;
+  padding: 14px 16px;
   border: 1px solid var(--border);
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
 }
@@ -74,40 +90,40 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .section-header.with-action {
-  margin-top: 22px;
+  margin-top: 12px;
 }
 
 .section-header h2 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   font-weight: 700;
 }
 
 .ratio-badge {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: var(--muted);
   background: #f1f5f9;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
 }
 
 .template-switcher {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
 }
 
 .tpl-btn {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px;
+  padding: 8px 10px;
   border: 2px solid var(--border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: #ffffff;
   cursor: pointer;
   text-align: left;
@@ -169,23 +185,23 @@ body {
 .poster-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
 }
 
 .form-row.two-col {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 10px;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
 }
 
 .field span {
-  font-size: 0.875rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: #334155;
 }
@@ -193,10 +209,10 @@ body {
 .field input,
 .field textarea {
   width: 100%;
-  padding: 10px 12px;
+  padding: 7px 10px;
   border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  font-size: 1rem;
+  border-radius: 8px;
+  font-size: 0.94rem;
   font-family: inherit;
   color: var(--text);
   background: #ffffff;
@@ -212,51 +228,54 @@ body {
 
 .field textarea {
   resize: vertical;
-  min-height: 76px;
+  min-height: 52px;
 }
 
 .preview-panel {
   position: sticky;
-  top: 16px;
+  top: 12px;
 }
 
 .preview-stage {
   background: #e2e8f0;
-  border-radius: 12px;
-  padding: 12px;
+  border-radius: 10px;
+  padding: 10px;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
 #previewImage {
-  width: 100%;
-  max-width: 440px;
+  width: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 210px);
   height: auto;
   border-radius: 6px;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
   display: block;
 }
 
 .mobile-tip {
-  margin: 12px 0;
+  display: none;
+  margin: 10px 0;
   font-size: 0.82rem;
   color: var(--muted);
   text-align: center;
 }
 
 .download-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
 }
 
 .primary-btn,
 .secondary-btn {
   width: 100%;
-  padding: 13px 16px;
-  border-radius: 10px;
-  font-size: 0.98rem;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 0.92rem;
   font-weight: 700;
   cursor: pointer;
   border: none;
@@ -579,6 +598,20 @@ body {
 
   .preview-panel {
     position: static;
+  }
+
+  #previewImage {
+    width: 100%;
+    max-width: 440px;
+    max-height: none;
+  }
+
+  .mobile-tip {
+    display: block;
+  }
+
+  .download-actions {
+    grid-template-columns: 1fr;
   }
 
   .form-row.two-col,
