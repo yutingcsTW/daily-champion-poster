@@ -1,5 +1,5 @@
 const GOOGLE_CLIENT_ID =
-  '191975354214-j38l9lns40ubeanqmeetsk0gjijbukh.apps.googleusercontent.com';
+  '191975354214-j388l9lns40ubeanqmeetsk0gjijbukh.apps.googleusercontent.com';
 const ADMIN_EMAILS = ['yutingcs@gmail.com', 'skey2215@gmail.com'];
 
 let adminLayout = { ...DEFAULT_LAYOUT };
