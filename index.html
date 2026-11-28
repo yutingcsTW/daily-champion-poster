@@ -162,103 +162,12 @@
     </section>
   </main>
 
-  <!-- 管理員專用調校面板（僅授權 Google 帳號登入後顯示） -->
-  <section id="adminPanel" class="container admin-wrapper" hidden>
-    <div class="panel admin-panel">
-      <div class="section-header">
-        <h2>🛠️ 管理員版面調校</h2>
-        <div class="admin-user-bar">
-          <span id="adminUserEmail" class="size-badge"></span>
-          <button type="button" id="btnAdminLogout" class="ghost-btn">登出</button>
-        </div>
-      </div>
-
-      <div class="admin-section">
-        <label class="field">
-          <span>1. 上傳本期新底圖測試（僅供預覽調校，不會影響其他人正式版）</span>
-          <div class="admin-upload-row">
-            <input type="file" id="adminBgUpload" accept="image/*" />
-            <button type="button" id="btnAdminResetBg" class="ghost-btn">恢復預設底圖</button>
-          </div>
-        </label>
-      </div>
-
-      <div class="admin-section">
-        <div class="section-header">
-          <span>2. 欄位座標與字級微調</span>
-          <button type="button" id="btnAdminResetCoords" class="ghost-btn">重設預設座標</button>
-        </div>
-        <div class="admin-grid">
-          <label class="admin-slider">
-            <span>日期左右 (X): <strong id="valDateX">664</strong></span>
-            <input type="range" data-coord="dateX" min="300" max="940" step="2" value="664" />
-          </label>
-          <label class="admin-slider">
-            <span>日期上下 (Y): <strong id="valDateY">528</strong></span>
-            <input type="range" data-coord="dateY" min="350" max="700" step="2" value="528" />
-          </label>
-          <label class="admin-slider">
-            <span>通訊處＋姓名 (Y): <strong id="valHeroY">638</strong></span>
-            <input type="range" data-coord="heroY" min="450" max="850" step="2" value="638" />
-          </label>
-          <label class="admin-slider">
-            <span>通訊處＋姓名大小: <strong id="valHeroSize">104</strong></span>
-            <input type="range" data-coord="heroSize" min="60" max="130" step="2" value="104" />
-          </label>
-          <label class="admin-slider">
-            <span>商品名稱 (Y): <strong id="valProductY">746</strong></span>
-            <input type="range" data-coord="productY" min="550" max="950" step="2" value="746" />
-          </label>
-          <label class="admin-slider">
-            <span>商品名稱大小: <strong id="valProductSize">74</strong></span>
-            <input type="range" data-coord="productSize" min="40" max="100" step="2" value="74" />
-          </label>
-          <label class="admin-slider">
-            <span>保費＋年期 (Y): <strong id="valDealY">846</strong></span>
-            <input type="range" data-coord="dealY" min="650" max="1050" step="2" value="846" />
-          </label>
-          <label class="admin-slider">
-            <span>保費＋年期大小: <strong id="valDealSize">70</strong></span>
-            <input type="range" data-coord="dealSize" min="40" max="100" step="2" value="70" />
-          </label>
-          <label class="admin-slider">
-            <span>客戶背景起點 (Y): <strong id="valBgY">1002</strong></span>
-            <input type="range" data-coord="bgY" min="850" max="1200" step="2" value="1002" />
-          </label>
-          <label class="admin-slider">
-            <span>客戶背景高度: <strong id="valBgMaxH">146</strong></span>
-            <input type="range" data-coord="bgMaxH" min="80" max="320" step="4" value="146" />
-          </label>
-          <label class="admin-slider">
-            <span>成交關鍵起點 (Y): <strong id="valKeyY">1222</strong></span>
-            <input type="range" data-coord="keyY" min="1050" max="1450" step="2" value="1222" />
-          </label>
-          <label class="admin-slider">
-            <span>成交關鍵高度: <strong id="valKeyMaxH">470</strong></span>
-            <input type="range" data-coord="keyMaxH" min="200" max="580" step="4" value="470" />
-          </label>
-        </div>
-      </div>
-
-      <div class="admin-actions">
-        <button type="button" id="btnAdminCopyConfig" class="primary-btn">
-          📋 複製本期座標設定（貼給 AI 更新正式版）
-        </button>
-        <span id="adminCopyStatus" class="update-status" aria-live="polite"></span>
-      </div>
-    </div>
-  </section>
-
   <footer class="page-footer">
-    <button type="button" id="btnAdminEntry" class="admin-entry-btn">⚙️ 管理員</button>
-    <div id="adminAuthBox" class="admin-auth-box" hidden>
-      <p class="admin-auth-tip">請使用授權的 Google 帳號登入以解鎖版面調校功能</p>
-      <div id="gSignInBtn" class="g-signin-wrap"></div>
-      <p id="adminAuthMsg" class="admin-auth-msg"></p>
-    </div>
+    <a href="admin.html" class="admin-entry-btn">⚙️ 版面調校</a>
   </footer>
 
   <script src="assets/bg-data.js"></script>
+  <script src="poster-core.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

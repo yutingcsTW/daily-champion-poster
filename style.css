@@ -459,6 +459,8 @@ body {
 }
 
 .admin-entry-btn {
+  display: inline-block;
+  text-decoration: none;
   background: transparent;
   border: none;
   color: #94a3b8;
@@ -469,6 +471,71 @@ body {
 
 .admin-entry-btn:hover {
   color: var(--muted);
+}
+
+.admin-header-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-email-pill {
+  font-size: 0.8rem;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.back-link {
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.back-link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.admin-gate-wrap {
+  grid-template-columns: 1fr;
+  max-width: 480px;
+  margin-top: 48px;
+}
+
+.admin-auth-card {
+  text-align: center;
+  padding: 28px 24px;
+}
+
+.admin-auth-card h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.admin-upload-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-upload-box small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.admin-grid-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 860px) {
+  .admin-grid-two {
+    grid-template-columns: 1fr;
+  }
 }
 
 .admin-auth-box {

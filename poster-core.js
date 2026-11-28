@@ -1,0 +1,520 @@
+const CANVAS_WIDTH = 1240;
+const CANVAS_HEIGHT = 1754; // 直式 A4 比例 (210:297)
+
+const SANS_FONT =
+  '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+const SERIF_FONT =
+  '"Noto Serif TC", "Songti TC", "PMingLiU", serif';
+
+const TEMPLATES = {
+  usd: {
+    id: 'usd',
+    title: '美元日冠軍',
+    bgImageSrc: 'assets/usd-bg.jpg',
+    bannerText: '挑戰極限  •  超越自己  •  創造巔峰',
+    subLinePrefix: '北二區域中心',
+    subLineSuffix: '成交分享',
+    bgTop: '#BBDDF5',
+    bgMid: '#FBF7EE',
+    bgBottom: '#EAEFF5',
+    titleColor: '#0F2B5B',
+    bannerBg: '#0F2B5B',
+    bannerTextColor: '#FFFFFF',
+    subLineColor: '#B46914',
+    heroColor: '#A8550A',
+    sectionTitleColor: '#1E293B',
+    dividerColor: '#D9534F',
+    bodyColor: '#273444',
+  },
+  medical: {
+    id: 'medical',
+    title: '醫療險日冠軍',
+    bannerText: '守護健康  •  專業陪伴  •  成就卓越',
+    subLinePrefix: '北二區域中心',
+    subLineSuffix: '成交分享',
+    bgTop: '#BBEAE2',
+    bgMid: '#F6FCFA',
+    bgBottom: '#E6F2F0',
+    titleColor: '#0B4F4A',
+    bannerBg: '#0B4F4A',
+    bannerTextColor: '#FFFFFF',
+    subLineColor: '#0F6B63',
+    heroColor: '#0D5C55',
+    sectionTitleColor: '#16302E',
+    dividerColor: '#2EC4B6',
+    bodyColor: '#243B38',
+  },
+};
+
+const SAMPLES = {
+  usd: {
+    branch: '玉山',
+    name: '',
+    product: '鑫長鴻',
+    premium: '126413',
+    term: '6',
+    background: '既有客戶',
+    key:
+      '先協助客戶盤點家庭財務缺口，清楚比較台幣與美元利率優勢，並搭配彈性提領規劃，讓客戶一次看懂並安心投保。',
+  },
+  medical: {
+    branch: '玉山',
+    name: '',
+    product: '基富利',
+    premium: '68500',
+    term: '6',
+    background: '既有客戶',
+    key:
+      '用實際醫療雜費與實支實付案例說明風險缺口，幫客戶檢視舊保單後補足一次性給付與實支額度，當場決定投保。',
+  },
+};
+
+const DEFAULT_LAYOUT = {
+  dateX: 664,
+  dateY: 528,
+  heroY: 638,
+  heroSize: 104,
+  productY: 746,
+  productSize: 74,
+  dealY: 846,
+  dealSize: 70,
+  bgY: 1002,
+  bgMaxH: 146,
+  keyY: 1222,
+  keyMaxH: 470,
+};
+
+const loadedBgImages = {};
+
+function getYesterdayDateStr() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${month}/${day}`;
+}
+
+function formatBranch(raw) {
+  const val = (raw || '').trim();
+  if (!val) return '';
+  return val.endsWith('通訊處') ? val : `${val}通訊處`;
+}
+
+function formatPremium(raw) {
+  const val = (raw || '').trim();
+  if (!val) return '';
+  const digitsOnly = val.replace(/,/g, '');
+  if (/^\d+(\.\d+)?$/.test(digitsOnly)) {
+    const num = Number(digitsOnly);
+    const formatted = Number.isFinite(num) ? num.toLocaleString('en-US') : val;
+    return `保費 ${formatted}元`;
+  }
+  let result = val;
+  if (!result.startsWith('保費')) result = `保費 ${result}`;
+  if (!result.endsWith('元')) result = `${result}元`;
+  return result;
+}
+
+function formatTerm(raw) {
+  const val = (raw || '').trim();
+  if (!val) return '';
+  if (/^\d+$/.test(val)) {
+    return `${val}年期`;
+  }
+  return val.endsWith('年期') ? val : `${val}年期`;
+}
+
+function getBgImage(tpl, customBgImg, onLoadCallback) {
+  if (customBgImg && customBgImg.complete && customBgImg.naturalWidth > 0) {
+    return customBgImg;
+  }
+  const inlineSrc = window.BG_DATA && window.BG_DATA[tpl.id];
+  const src = inlineSrc || tpl.bgImageSrc;
+  if (!src) return null;
+  if (!loadedBgImages[tpl.id]) {
+    const img = new Image();
+    img.onload = () => {
+      if (onLoadCallback) onLoadCallback();
+    };
+    img.src = src;
+    loadedBgImages[tpl.id] = img;
+  }
+  const img = loadedBgImages[tpl.id];
+  return img.complete && img.naturalWidth > 0 ? img : null;
+}
+
+function drawFittedTextAt(ctx, text, x, y, maxWidth, startSize, minSize, fontStr, color, strokeColor) {
+  ctx.save();
+  let size = startSize;
+  ctx.font = fontStr(size);
+  while (size > minSize && ctx.measureText(text).width > maxWidth) {
+    size -= 2;
+    ctx.font = fontStr(size);
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if (strokeColor) {
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = strokeColor;
+    ctx.strokeText(text, x, y);
+  }
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+function drawTaperedDivider(ctx, y, width, color) {
+  ctx.save();
+  const xStart = (CANVAS_WIDTH - width) / 2;
+  const xEnd = xStart + width;
+  const grad = ctx.createLinearGradient(xStart, y, xEnd, y);
+  grad.addColorStop(0, 'rgba(217, 83, 79, 0)');
+  grad.addColorStop(0.2, color);
+  grad.addColorStop(0.5, color);
+  grad.addColorStop(0.8, color);
+  grad.addColorStop(1, 'rgba(217, 83, 79, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(xStart, y - 2, width, 4);
+  ctx.restore();
+}
+
+function wrapLinesForWidth(ctx, text, maxWidth, fontSize) {
+  ctx.font = `500 ${fontSize}px ${SANS_FONT}`;
+  const paragraphs = text.split(/\r?\n/);
+  const lines = [];
+
+  for (const para of paragraphs) {
+    if (para === '') {
+      lines.push('');
+      continue;
+    }
+    let current = '';
+    for (const char of para) {
+      const testLine = current + char;
+      if (ctx.measureText(testLine).width > maxWidth && current !== '') {
+        lines.push(current);
+        current = char;
+      } else {
+        current = testLine;
+      }
+    }
+    if (current) lines.push(current);
+  }
+  return lines;
+}
+
+function drawAutoFittedStory(ctx, {
+  text,
+  placeholder,
+  xCenter,
+  startY,
+  maxWidth,
+  maxHeight,
+  minSize,
+  maxSize,
+  sizeOffset = 0,
+  lineHeightRatio = 1.44,
+  color,
+}) {
+  const safeText = (text || '').trim();
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+
+  if (!safeText) {
+    ctx.font = `500 32px ${SANS_FONT}`;
+    ctx.fillStyle = '#94A3B8';
+    ctx.fillText(placeholder, xCenter, startY + 10);
+    ctx.restore();
+    return minSize;
+  }
+
+  let autoSize = minSize;
+  for (let s = maxSize; s >= minSize; s -= 2) {
+    const testLines = wrapLinesForWidth(ctx, safeText, maxWidth, s);
+    const totalH = testLines.length * (s * lineHeightRatio);
+    if (totalH <= maxHeight) {
+      autoSize = s;
+      break;
+    }
+  }
+
+  const finalSize = Math.max(22, Math.min(maxSize + 18, autoSize + sizeOffset));
+  const lineHeight = Math.round(finalSize * lineHeightRatio);
+  const lines = wrapLinesForWidth(ctx, safeText, maxWidth, finalSize);
+  const maxLines = Math.max(1, Math.floor(maxHeight / lineHeight));
+
+  const visibleLines = lines.slice(0, maxLines);
+  if (lines.length > maxLines && visibleLines.length > 0) {
+    let last = visibleLines[maxLines - 1];
+    ctx.font = `500 ${finalSize}px ${SANS_FONT}`;
+    while (last.length > 1 && ctx.measureText(last + '…').width > maxWidth) {
+      last = last.slice(0, -1);
+    }
+    visibleLines[maxLines - 1] = last + '…';
+  }
+
+  ctx.font = `500 ${finalSize}px ${SANS_FONT}`;
+  ctx.fillStyle = color;
+  visibleLines.forEach((line, idx) => {
+    ctx.fillText(line, xCenter, startY + idx * lineHeight);
+  });
+
+  ctx.restore();
+  return finalSize;
+}
+
+function drawPosterToCanvas(canvas, ctx, previewImage, {
+  templateId,
+  values,
+  layout = DEFAULT_LAYOUT,
+  customBgImg = null,
+  keyOffset = 0,
+  onNeedRedraw,
+}) {
+  const tpl = TEMPLATES[templateId];
+  const bgImg = getBgImage(tpl, customBgImg, onNeedRedraw);
+
+  const dateVal = (values.date || '').trim();
+  const branchStr = formatBranch(values.branch);
+  const nameStr = (values.name || '').trim();
+  const heroLine = nameStr
+    ? [branchStr, nameStr].filter(Boolean).join('  ')
+    : branchStr
+      ? `${branchStr}  \u3000\u3000\u3000`
+      : '（通訊處  姓名）';
+  const productStr = (values.product || '').trim() || '（商品名稱）';
+  const premiumStr = formatPremium(values.premium);
+  const termStr = formatTerm(values.term);
+  const dealLine = [premiumStr, termStr].filter(Boolean).join('   ') || '（保費  年期）';
+
+  if (bgImg) {
+    ctx.drawImage(bgImg, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+    if (dateVal) {
+      drawFittedTextAt(
+        ctx,
+        dateVal,
+        layout.dateX,
+        layout.dateY,
+        150,
+        42,
+        24,
+        (s) => `700 ${s}px ${SANS_FONT}`,
+        tpl.subLineColor,
+        'rgba(255,255,255,0.92)'
+      );
+    }
+
+    drawFittedTextAt(
+      ctx,
+      heroLine,
+      CANVAS_WIDTH / 2,
+      layout.heroY,
+      CANVAS_WIDTH - 100,
+      layout.heroSize,
+      44,
+      (s) => `900 ${s}px ${SERIF_FONT}`,
+      tpl.heroColor,
+      'rgba(255,255,255,0.85)'
+    );
+
+    drawFittedTextAt(
+      ctx,
+      productStr,
+      CANVAS_WIDTH / 2,
+      layout.productY,
+      CANVAS_WIDTH - 120,
+      layout.productSize,
+      34,
+      (s) => `700 ${s}px ${SANS_FONT}`,
+      tpl.heroColor,
+      'rgba(255,255,255,0.8)'
+    );
+
+    drawFittedTextAt(
+      ctx,
+      dealLine,
+      CANVAS_WIDTH / 2,
+      layout.dealY,
+      CANVAS_WIDTH - 120,
+      layout.dealSize,
+      34,
+      (s) => `900 ${s}px ${SANS_FONT}`,
+      tpl.heroColor,
+      'rgba(255,255,255,0.8)'
+    );
+
+    drawAutoFittedStory(ctx, {
+      text: values.background,
+      placeholder: '（請於表單輸入客戶背景）',
+      xCenter: CANVAS_WIDTH / 2,
+      startY: layout.bgY,
+      maxWidth: 1040,
+      maxHeight: layout.bgMaxH,
+      minSize: 34,
+      maxSize: 52,
+      lineHeightRatio: 1.34,
+      color: tpl.bodyColor,
+    });
+
+    const finalKeySize = drawAutoFittedStory(ctx, {
+      text: values.key,
+      placeholder: '（請於表單輸入成交關鍵）',
+      xCenter: CANVAS_WIDTH / 2,
+      startY: layout.keyY,
+      maxWidth: 980,
+      maxHeight: layout.keyMaxH,
+      minSize: 32,
+      maxSize: 56,
+      sizeOffset: keyOffset,
+      lineHeightRatio: 1.44,
+      color: tpl.bodyColor,
+    });
+
+    previewImage.src = canvas.toDataURL('image/png');
+    return { finalKeySize };
+  }
+
+  // 尚無正式底圖時（醫療險測試版）
+  const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
+  grad.addColorStop(0, tpl.bgTop);
+  grad.addColorStop(0.32, tpl.bgMid);
+  grad.addColorStop(0.75, tpl.bgMid);
+  grad.addColorStop(1, tpl.bgBottom);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+  ctx.save();
+  ctx.fillStyle = tpl.titleColor;
+  ctx.font = `900 124px ${SERIF_FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+  ctx.strokeText(tpl.title, CANVAS_WIDTH / 2, 220);
+  ctx.fillText(tpl.title, CANVAS_WIDTH / 2, 220);
+
+  const bannerW = 860;
+  const bannerH = 58;
+  ctx.fillStyle = tpl.bannerBg;
+  ctx.beginPath();
+  ctx.roundRect((CANVAS_WIDTH - bannerW) / 2, 314, bannerW, bannerH, 29);
+  ctx.fill();
+
+  ctx.fillStyle = tpl.bannerTextColor;
+  ctx.font = `700 30px ${SANS_FONT}`;
+  ctx.fillText(tpl.bannerText, CANVAS_WIDTH / 2, 314 + bannerH / 2 + 1);
+  ctx.restore();
+
+  const subLine = `${tpl.subLinePrefix}  ${dateVal || '日期'}  ${tpl.subLineSuffix}`;
+  drawFittedTextAt(
+    ctx,
+    subLine,
+    CANVAS_WIDTH / 2,
+    432,
+    CANVAS_WIDTH - 140,
+    36,
+    24,
+    (s) => `700 ${s}px ${SANS_FONT}`,
+    tpl.subLineColor,
+    'rgba(255,255,255,0.9)'
+  );
+
+  drawFittedTextAt(
+    ctx,
+    heroLine,
+    CANVAS_WIDTH / 2,
+    538,
+    CANVAS_WIDTH - 100,
+    98,
+    42,
+    (s) => `900 ${s}px ${SERIF_FONT}`,
+    tpl.heroColor,
+    'rgba(255,255,255,0.8)'
+  );
+
+  drawFittedTextAt(
+    ctx,
+    productStr,
+    CANVAS_WIDTH / 2,
+    644,
+    CANVAS_WIDTH - 120,
+    70,
+    32,
+    (s) => `700 ${s}px ${SANS_FONT}`,
+    tpl.heroColor,
+    'rgba(255,255,255,0.75)'
+  );
+
+  drawFittedTextAt(
+    ctx,
+    dealLine,
+    CANVAS_WIDTH / 2,
+    744,
+    CANVAS_WIDTH - 120,
+    66,
+    32,
+    (s) => `900 ${s}px ${SANS_FONT}`,
+    tpl.heroColor,
+    'rgba(255,255,255,0.75)'
+  );
+
+  drawFittedTextAt(
+    ctx,
+    '客戶背景',
+    CANVAS_WIDTH / 2,
+    860,
+    600,
+    46,
+    32,
+    (s) => `900 ${s}px ${SERIF_FONT}`,
+    tpl.sectionTitleColor,
+    'rgba(255,255,255,0.95)'
+  );
+  drawTaperedDivider(ctx, 902, 760, tpl.dividerColor);
+  drawAutoFittedStory(ctx, {
+    text: values.background,
+    placeholder: '（請於表單輸入客戶背景）',
+    xCenter: CANVAS_WIDTH / 2,
+    startY: 934,
+    maxWidth: 1040,
+    maxHeight: 220,
+    minSize: 34,
+    maxSize: 52,
+    lineHeightRatio: 1.38,
+    color: tpl.bodyColor,
+  });
+
+  drawFittedTextAt(
+    ctx,
+    '成交關鍵',
+    CANVAS_WIDTH / 2,
+    1204,
+    600,
+    46,
+    32,
+    (s) => `900 ${s}px ${SERIF_FONT}`,
+    tpl.sectionTitleColor,
+    'rgba(255,255,255,0.95)'
+  );
+  drawTaperedDivider(ctx, 1246, 760, tpl.dividerColor);
+  const finalKeySize = drawAutoFittedStory(ctx, {
+    text: values.key,
+    placeholder: '（請於表單輸入成交關鍵）',
+    xCenter: CANVAS_WIDTH / 2,
+    startY: 1278,
+    maxWidth: 980,
+    maxHeight: 430,
+    minSize: 32,
+    maxSize: 56,
+    sizeOffset: keyOffset,
+    lineHeightRatio: 1.44,
+    color: tpl.bodyColor,
+  });
+
+  previewImage.src = canvas.toDataURL('image/png');
+  return { finalKeySize };
+}
