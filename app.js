@@ -71,10 +71,34 @@ const SAMPLES = {
   },
 };
 
+const GOOGLE_CLIENT_ID =
+  '191975354214-j38l9lns40ubeanqmeetsk0gjijbukh.apps.googleusercontent.com';
+const ADMIN_EMAILS = ['yutingcs@gmail.com'];
+
+const DEFAULT_LAYOUT = {
+  dateX: 664,
+  dateY: 528,
+  heroY: 638,
+  heroSize: 104,
+  productY: 746,
+  productSize: 74,
+  dealY: 846,
+  dealSize: 70,
+  bgY: 1002,
+  bgMaxH: 146,
+  keyY: 1222,
+  keyMaxH: 470,
+};
+
+let adminLayout = { ...DEFAULT_LAYOUT };
+let adminCustomBgImg = null;
 let currentTemplate = 'usd';
 const loadedBgImages = {};
 
 function getBgImage(tpl) {
+  if (adminCustomBgImg && adminCustomBgImg.complete && adminCustomBgImg.naturalWidth > 0) {
+    return adminCustomBgImg;
+  }
   const inlineSrc = window.BG_DATA && window.BG_DATA[tpl.id];
   const src = inlineSrc || tpl.bgImageSrc;
   if (!src) return null;
@@ -292,8 +316,8 @@ function renderPoster() {
     if (dateVal) {
       drawFittedTextAt(
         dateVal,
-        664,
-        528,
+        adminLayout.dateX,
+        adminLayout.dateY,
         150,
         42,
         24,
@@ -306,9 +330,9 @@ function renderPoster() {
     // 通訊處 + 姓名（再放大）
     drawFittedCenteredText(
       heroLine,
-      638,
+      adminLayout.heroY,
       CANVAS_WIDTH - 100,
-      104,
+      adminLayout.heroSize,
       44,
       (s) => `900 ${s}px ${SERIF_FONT}`,
       tpl.heroColor,
@@ -318,9 +342,9 @@ function renderPoster() {
     // 商品名稱（再放大）
     drawFittedCenteredText(
       productStr,
-      746,
+      adminLayout.productY,
       CANVAS_WIDTH - 120,
-      74,
+      adminLayout.productSize,
       34,
       (s) => `700 ${s}px ${SANS_FONT}`,
       tpl.heroColor,
@@ -330,9 +354,9 @@ function renderPoster() {
     // 保費 OOO元  OO年期（再放大）
     drawFittedCenteredText(
       dealLine,
-      846,
+      adminLayout.dealY,
       CANVAS_WIDTH - 120,
-      70,
+      adminLayout.dealSize,
       34,
       (s) => `900 ${s}px ${SANS_FONT}`,
       tpl.heroColor,
@@ -344,9 +368,9 @@ function renderPoster() {
       text: fields.background.value,
       placeholder: '（請於表單輸入客戶背景）',
       xCenter: CANVAS_WIDTH / 2,
-      startY: 1002,
+      startY: adminLayout.bgY,
       maxWidth: 1040,
-      maxHeight: 146,
+      maxHeight: adminLayout.bgMaxH,
       minSize: 34,
       maxSize: 52,
       lineHeightRatio: 1.34,
@@ -358,9 +382,9 @@ function renderPoster() {
       text: fields.key.value,
       placeholder: '（請於表單輸入成交關鍵）',
       xCenter: CANVAS_WIDTH / 2,
-      startY: 1222,
+      startY: adminLayout.keyY,
       maxWidth: 980,
-      maxHeight: 470,
+      maxHeight: adminLayout.keyMaxH,
       minSize: 32,
       maxSize: 56,
       sizeOffset: keyOffset,
@@ -659,3 +683,138 @@ if (document.fonts && document.fonts.ready) {
     renderPoster();
   });
 }
+
+// ---------- 管理員登入與版面調校 ----------
+const adminPanel = document.getElementById('adminPanel');
+const adminAuthBox = document.getElementById('adminAuthBox');
+const adminAuthMsg = document.getElementById('adminAuthMsg');
+const adminUserEmail = document.getElementById('adminUserEmail');
+const btnAdminEntry = document.getElementById('btnAdminEntry');
+let gsiInitialized = false;
+
+function parseJwtPayload(token) {
+  const base64Url = token.split('.')[1];
+  const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+  const jsonPayload = decodeURIComponent(
+    atob(base64)
+      .split('')
+      .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+      .join('')
+  );
+  return JSON.parse(jsonPayload);
+}
+
+function handleGoogleCredential(response) {
+  try {
+    const payload = parseJwtPayload(response.credential);
+    const email = (payload.email || '').toLowerCase();
+    if (!payload.email_verified || !ADMIN_EMAILS.includes(email)) {
+      adminAuthMsg.textContent = `帳號 ${email || '未知'} 無管理員權限`;
+      return;
+    }
+    adminAuthMsg.textContent = '';
+    adminAuthBox.hidden = true;
+    adminPanel.hidden = false;
+    adminUserEmail.textContent = `已登入：${email}`;
+    adminPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) {
+    adminAuthMsg.textContent = 'Google 登入驗證失敗，請重試';
+  }
+}
+
+function initGoogleSignIn() {
+  if (gsiInitialized) return;
+  if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+    adminAuthMsg.textContent = 'Google 登入元件載入中，請稍候再點一次';
+    return;
+  }
+  window.google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: handleGoogleCredential,
+  });
+  window.google.accounts.id.renderButton(document.getElementById('gSignInBtn'), {
+    theme: 'outline',
+    size: 'large',
+    text: 'signin_with',
+    locale: 'zh_TW',
+  });
+  gsiInitialized = true;
+}
+
+btnAdminEntry.addEventListener('click', () => {
+  adminAuthBox.hidden = !adminAuthBox.hidden;
+  if (!adminAuthBox.hidden) {
+    initGoogleSignIn();
+  }
+});
+
+document.getElementById('btnAdminLogout').addEventListener('click', () => {
+  adminPanel.hidden = true;
+  adminAuthBox.hidden = true;
+  if (window.google && window.google.accounts && window.google.accounts.id) {
+    window.google.accounts.id.disableAutoSelect();
+  }
+});
+
+function syncAdminSliders() {
+  document.querySelectorAll('[data-coord]').forEach((input) => {
+    const key = input.dataset.coord;
+    input.value = adminLayout[key];
+    const labelId = 'val' + key.charAt(0).toUpperCase() + key.slice(1);
+    const valEl = document.getElementById(labelId);
+    if (valEl) valEl.textContent = adminLayout[key];
+  });
+}
+
+document.querySelectorAll('[data-coord]').forEach((input) => {
+  input.addEventListener('input', () => {
+    const key = input.dataset.coord;
+    adminLayout[key] = Number(input.value);
+    const labelId = 'val' + key.charAt(0).toUpperCase() + key.slice(1);
+    const valEl = document.getElementById(labelId);
+    if (valEl) valEl.textContent = input.value;
+    renderPoster();
+  });
+});
+
+document.getElementById('adminBgUpload').addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      adminCustomBgImg = img;
+      renderPoster();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('btnAdminResetBg').addEventListener('click', () => {
+  adminCustomBgImg = null;
+  document.getElementById('adminBgUpload').value = '';
+  renderPoster();
+});
+
+document.getElementById('btnAdminResetCoords').addEventListener('click', () => {
+  adminLayout = { ...DEFAULT_LAYOUT };
+  syncAdminSliders();
+  renderPoster();
+});
+
+document.getElementById('btnAdminCopyConfig').addEventListener('click', () => {
+  const text = JSON.stringify(adminLayout, null, 2);
+  const statusEl = document.getElementById('adminCopyStatus');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      statusEl.textContent = '✅ 已複製座標設定，可直接貼給 AI 更新正式版';
+      setTimeout(() => {
+        statusEl.textContent = '';
+      }, 3000);
+    });
+  } else {
+    prompt('請複製以下座標設定：', text);
+  }
+});
