@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>日冠軍海報產生器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1>🏆 日冠軍海報產生器</h1>
+      <p class="subtitle">直式 A4 比例 ・ 適用 LINE 快速分享</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 左側／上方：輸入表單區 -->
+    <section class="panel form-panel">
+      <div class="section-header">
+        <h2>1. 選擇海報底版</h2>
+      </div>
+      <div class="template-switcher" role="radiogroup" aria-label="海報底版選擇">
+        <button type="button" class="tpl-btn active" data-template="usd">
+          <span class="tpl-dot usd-dot"></span>
+          <span>
+            <strong>美元日冠軍</strong>
+            <small>深藍 × 尊榮金</small>
+          </span>
+        </button>
+        <button type="button" class="tpl-btn" data-template="medical">
+          <span class="tpl-dot medical-dot"></span>
+          <span>
+            <strong>醫療險日冠軍</strong>
+            <small>翠綠 × 安心白金</small>
+          </span>
+        </button>
+      </div>
+
+      <div class="section-header with-action">
+        <h2>2. 輸入海報資訊</h2>
+        <div class="quick-actions">
+          <button type="button" id="btnSample" class="ghost-btn">帶入範例</button>
+          <button type="button" id="btnClear" class="ghost-btn">清空</button>
+        </div>
+      </div>
+
+      <form id="posterForm" class="poster-form" autocomplete="off">
+        <div class="form-row two-col">
+          <label class="field">
+            <span>日期（月/日）</span>
+            <input type="text" id="fieldDate" placeholder="例：11/28" maxlength="12" />
+          </label>
+          <label class="field">
+            <span>通訊處（輸入簡稱自動帶入通訊處）</span>
+            <input type="text" id="fieldBranch" placeholder="例：玉山" maxlength="24" />
+          </label>
+        </div>
+
+        <div class="form-row two-col">
+          <label class="field">
+            <span>姓名</span>
+            <input type="text" id="fieldName" placeholder="例：陳佳穎" maxlength="20" />
+          </label>
+          <label class="field">
+            <span>商品名稱</span>
+            <input type="text" id="fieldProduct" list="productList" placeholder="例：鑫長鴻" maxlength="36" />
+            <datalist id="productList">
+              <option value="鑫長鴻"></option>
+              <option value="基富利"></option>
+              <option value="美利盈家"></option>
+              <option value="美利成臻"></option>
+            </datalist>
+            <div class="quick-chips" role="group" aria-label="商品名稱快速鍵">
+              <button type="button" class="chip-btn" data-product="鑫長鴻">鑫長鴻</button>
+              <button type="button" class="chip-btn" data-product="基富利">基富利</button>
+              <button type="button" class="chip-btn" data-product="美利盈家">美利盈家</button>
+              <button type="button" class="chip-btn" data-product="美利成臻">美利成臻</button>
+            </div>
+          </label>
+        </div>
+
+        <div class="form-row two-col">
+          <label class="field">
+            <span>保費（輸入數字即可）</span>
+            <input type="text" id="fieldPremium" placeholder="例：126413" maxlength="24" />
+          </label>
+          <label class="field">
+            <span>年期（輸入數字即可）</span>
+            <input type="text" id="fieldTerm" placeholder="例：6" maxlength="20" />
+            <div class="quick-chips" role="group" aria-label="年期快速鍵">
+              <button type="button" class="chip-btn term-chip" data-term="6">6年</button>
+              <button type="button" class="chip-btn term-chip" data-term="10">10年</button>
+              <button type="button" class="chip-btn term-chip" data-term="20">20年</button>
+            </div>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>客戶背景</span>
+          <textarea id="fieldBackground" rows="3" placeholder="例：38歲科技業主管，已婚育有兩子，有美元資產配置與教育基金需求。"></textarea>
+        </label>
+
+        <label class="field">
+          <span>成交關鍵</span>
+          <textarea id="fieldKey" rows="4" placeholder="例：先以家庭財務缺口切入，比較台幣與美元利率優勢，並規劃彈性提領方案讓客戶安心。"></textarea>
+        </label>
+
+        <div class="slider-control">
+          <div class="slider-header">
+            <span>成交關鍵字體微調</span>
+            <div class="slider-meta">
+              <span id="keySizeBadge" class="size-badge">自動</span>
+              <button type="button" id="btnResetKeySize" class="mini-reset-btn">重設自動</button>
+            </div>
+          </div>
+          <input type="range" id="fieldKeySizeOffset" min="-12" max="16" step="1" value="0" />
+        </div>
+
+        <div class="form-submit-row">
+          <button type="button" id="btnUpdatePoster" class="primary-btn update-btn">
+            ✨ 確認更新海報
+          </button>
+          <span id="updateStatus" class="update-status" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- 右側／下方：即時預覽與下載區 -->
+    <section class="panel preview-panel">
+      <div class="section-header">
+        <h2>3. 即時預覽與下載</h2>
+        <span class="ratio-badge">A4 直式 (1240×1754)</span>
+      </div>
+
+      <div class="preview-stage">
+        <canvas id="posterCanvas" width="1240" height="1754" hidden></canvas>
+        <img id="previewImage" alt="海報預覽" />
+      </div>
+
+      <p class="mobile-tip">📱 手機使用者也可直接「長按上方海報圖片」儲存到相簿後傳送至 LINE。</p>
+
+      <div class="download-actions">
+        <button type="button" id="btnDownloadPng" class="primary-btn">
+          ⬇️ 下載 PNG（推薦・文字最清晰）
+        </button>
+        <button type="button" id="btnDownloadJpg" class="secondary-btn">
+          下載 JPG（檔案較小）
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/bg-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
