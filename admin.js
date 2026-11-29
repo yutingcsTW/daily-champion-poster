@@ -1,6 +1,8 @@
 const GOOGLE_CLIENT_ID =
   '191975354214-j388l9lns40ubeanqmeetsk0gjijbukh.apps.googleusercontent.com';
 const ADMIN_EMAILS = ['yutingcs@gmail.com', 'skey2215@gmail.com'];
+const ADMIN_SESSION_KEY = 'poster_admin_session';
+const ADMIN_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 保持登入 7 天
 
 let adminLayout = { ...DEFAULT_LAYOUT };
 let adminCustomBgImg = null;
@@ -69,6 +71,37 @@ function parseJwtPayload(token) {
   return JSON.parse(jsonPayload);
 }
 
+function unlockAdminWorkspace(email) {
+  adminAuthMsg.textContent = '';
+  adminAuthGate.hidden = true;
+  adminWorkspace.hidden = false;
+  adminUserEmail.textContent = email;
+  adminUserEmail.hidden = false;
+  btnAdminLogout.hidden = false;
+  renderAdminPreview();
+}
+
+function restoreAdminSession() {
+  try {
+    const raw = localStorage.getItem(ADMIN_SESSION_KEY);
+    if (!raw) return false;
+    const session = JSON.parse(raw);
+    if (
+      session &&
+      ADMIN_EMAILS.includes(session.email) &&
+      typeof session.expiresAt === 'number' &&
+      Date.now() < session.expiresAt
+    ) {
+      unlockAdminWorkspace(session.email);
+      return true;
+    }
+    localStorage.removeItem(ADMIN_SESSION_KEY);
+  } catch (err) {
+    localStorage.removeItem(ADMIN_SESSION_KEY);
+  }
+  return false;
+}
+
 function handleGoogleCredential(response) {
   try {
     const payload = parseJwtPayload(response.credential);
@@ -77,13 +110,11 @@ function handleGoogleCredential(response) {
       adminAuthMsg.textContent = `帳號 ${email || '未知'} 無管理員權限`;
       return;
     }
-    adminAuthMsg.textContent = '';
-    adminAuthGate.hidden = true;
-    adminWorkspace.hidden = false;
-    adminUserEmail.textContent = email;
-    adminUserEmail.hidden = false;
-    btnAdminLogout.hidden = false;
-    renderAdminPreview();
+    localStorage.setItem(
+      ADMIN_SESSION_KEY,
+      JSON.stringify({ email, expiresAt: Date.now() + ADMIN_SESSION_TTL_MS })
+    );
+    unlockAdminWorkspace(email);
   } catch (err) {
     adminAuthMsg.textContent = 'Google 登入驗證失敗，請重試';
   }
@@ -107,6 +138,7 @@ function mountGoogleButton() {
 }
 
 btnAdminLogout.addEventListener('click', () => {
+  localStorage.removeItem(ADMIN_SESSION_KEY);
   adminWorkspace.hidden = true;
   adminAuthGate.hidden = false;
   adminUserEmail.hidden = true;
@@ -197,4 +229,8 @@ document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
 
 initTestValues();
 syncAdminSliders();
-mountGoogleButton();
+if (!restoreAdminSession()) {
+  mountGoogleButton();
+} else {
+  mountGoogleButton();
+}
