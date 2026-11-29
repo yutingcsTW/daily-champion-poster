@@ -123,9 +123,9 @@ const DEFAULT_LAYOUTS = {
     dealY: 736,
     dealSize: 70,
     bgY: 912,
-    bgMaxH: 80,
-    keyY: 1110,
-    keyMaxH: 490,
+    bgMaxH: 138,
+    keyY: 1176,
+    keyMaxH: 440,
   },
 };
 
@@ -342,6 +342,37 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
 
   if (bgImg) {
     ctx.drawImage(bgImg, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+    // 醫療險底圖：將原本的「成交關鍵」標題與金線往下移，增加客戶背景留白並讓整體重心更穩
+    if (templateId === 'medical' && !customBgImg) {
+      ctx.save();
+      const patchGrad = ctx.createLinearGradient(320, 0, 920, 0);
+      patchGrad.addColorStop(0, 'rgb(248, 240, 220)');
+      patchGrad.addColorStop(0.5, 'rgb(248, 239, 222)');
+      patchGrad.addColorStop(1, 'rgb(245, 236, 219)');
+      ctx.fillStyle = patchGrad;
+      // 覆蓋舊「成交關鍵」文字（避開左側城堡與右側雲朵）
+      ctx.fillRect(430, 956, 380, 96);
+      // 覆蓋舊金線
+      ctx.fillRect(260, 1064, 720, 20);
+      ctx.restore();
+
+      const newKeyTitleY = activeLayout.keyY - 82;
+      const newKeyLineY = activeLayout.keyY - 38;
+      drawFittedTextAt(
+        ctx,
+        '成交關鍵',
+        CANVAS_WIDTH / 2,
+        newKeyTitleY,
+        420,
+        54,
+        36,
+        (s) => `900 ${s}px ${SANS_FONT}`,
+        '#FFFFFF',
+        '#3B281E'
+      );
+      drawTaperedDivider(ctx, newKeyLineY, 680, '#B89256');
+    }
 
     if (dateVal) {
       drawFittedTextAt(
