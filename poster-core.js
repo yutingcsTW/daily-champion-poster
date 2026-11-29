@@ -21,28 +21,38 @@ const TEMPLATES = {
     bannerBg: '#0F2B5B',
     bannerTextColor: '#FFFFFF',
     subLineColor: '#B46914',
+    dateFontSize: 42,
     heroColor: '#A8550A',
+    productColor: '#A8550A',
+    dealColor: '#A8550A',
     sectionTitleColor: '#1E293B',
     dividerColor: '#D9534F',
     bodyColor: '#273444',
+    keyBackdrop: null,
   },
   medical: {
     id: 'medical',
     title: '醫療險日冠軍',
+    bgImageSrc: 'assets/medical-bg.jpg',
     bannerText: '守護健康  •  專業陪伴  •  成就卓越',
     subLinePrefix: '北二區域中心',
     subLineSuffix: '成交分享',
-    bgTop: '#BBEAE2',
-    bgMid: '#F6FCFA',
-    bgBottom: '#E6F2F0',
-    titleColor: '#0B4F4A',
-    bannerBg: '#0B4F4A',
+    bgTop: '#F8F0E3',
+    bgMid: '#FAF5EB',
+    bgBottom: '#EFE6D5',
+    titleColor: '#8F621B',
+    bannerBg: '#8C2D19',
     bannerTextColor: '#FFFFFF',
-    subLineColor: '#0F6B63',
-    heroColor: '#0D5C55',
-    sectionTitleColor: '#16302E',
-    dividerColor: '#2EC4B6',
-    bodyColor: '#243B38',
+    subLineColor: '#5C3A21',
+    dateFontSize: 50,
+    heroColor: '#8C2D19',
+    productColor: '#7C4D17',
+    dealColor: '#7C4D17',
+    sectionTitleColor: '#3B281E',
+    dividerColor: '#B89256',
+    bodyColor: '#3B281E',
+    keyBackdrop: 'rgba(255, 250, 242, 0.82)',
+    keyBackdropBorder: 'rgba(184, 146, 86, 0.45)',
   },
 };
 
@@ -60,29 +70,47 @@ const SAMPLES = {
   medical: {
     branch: '玉山',
     name: '',
-    product: '基富利',
-    premium: '68500',
-    term: '6',
+    product: '元氣樂活',
+    premium: '53831',
+    term: '20',
     background: '既有客戶',
     key:
-      '用實際醫療雜費與實支實付案例說明風險缺口，幫客戶檢視舊保單後補足一次性給付與實支額度，當場決定投保。',
+      '客戶原本就擁有醫療險，但近期長輩經歷住院手術，才深刻體會到就醫的費用比自己想像的金額多很多，擔心自己既有的保單難以因應未來的醫療需求，進而請我做保單檢視後補強欠缺保障，面對未來突發醫療時，更有安全感。',
   },
 };
 
-const DEFAULT_LAYOUT = {
-  dateX: 664,
-  dateY: 528,
-  heroY: 638,
-  heroSize: 104,
-  productY: 746,
-  productSize: 74,
-  dealY: 846,
-  dealSize: 70,
-  bgY: 1002,
-  bgMaxH: 146,
-  keyY: 1222,
-  keyMaxH: 470,
+const DEFAULT_LAYOUTS = {
+  usd: {
+    dateX: 664,
+    dateY: 528,
+    heroY: 638,
+    heroSize: 104,
+    productY: 746,
+    productSize: 74,
+    dealY: 846,
+    dealSize: 70,
+    bgY: 1002,
+    bgMaxH: 146,
+    keyY: 1222,
+    keyMaxH: 470,
+  },
+  medical: {
+    dateX: 696,
+    dateY: 407,
+    heroY: 524,
+    heroSize: 104,
+    productY: 636,
+    productSize: 74,
+    dealY: 736,
+    dealSize: 70,
+    bgY: 912,
+    bgMaxH: 80,
+    keyY: 1110,
+    keyMaxH: 490,
+  },
 };
+
+const DEFAULT_LAYOUT = DEFAULT_LAYOUTS.usd;
 
 const loadedBgImages = {};
 
@@ -271,12 +299,13 @@ function drawAutoFittedStory(ctx, {
 function drawPosterToCanvas(canvas, ctx, previewImage, {
   templateId,
   values,
-  layout = DEFAULT_LAYOUT,
+  layout,
   customBgImg = null,
   keyOffset = 0,
   onNeedRedraw,
 }) {
   const tpl = TEMPLATES[templateId];
+  const activeLayout = layout || DEFAULT_LAYOUTS[templateId] || DEFAULT_LAYOUT;
   const bgImg = getBgImage(tpl, customBgImg, onNeedRedraw);
 
   const dateVal = (values.date || '').trim();
@@ -299,14 +328,14 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
       drawFittedTextAt(
         ctx,
         dateVal,
-        layout.dateX,
-        layout.dateY,
-        150,
-        42,
+        activeLayout.dateX,
+        activeLayout.dateY,
+        180,
+        tpl.dateFontSize || 42,
         24,
         (s) => `700 ${s}px ${SANS_FONT}`,
         tpl.subLineColor,
-        'rgba(255,255,255,0.92)'
+        'rgba(255,255,255,0.85)'
       );
     }
 
@@ -314,61 +343,80 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
       ctx,
       heroLine,
       CANVAS_WIDTH / 2,
-      layout.heroY,
+      activeLayout.heroY,
       CANVAS_WIDTH - 100,
-      layout.heroSize,
+      activeLayout.heroSize,
       44,
       (s) => `900 ${s}px ${SERIF_FONT}`,
       tpl.heroColor,
-      'rgba(255,255,255,0.85)'
+      'rgba(255,252,245,0.9)'
     );
 
     drawFittedTextAt(
       ctx,
       productStr,
       CANVAS_WIDTH / 2,
-      layout.productY,
+      activeLayout.productY,
       CANVAS_WIDTH - 120,
-      layout.productSize,
+      activeLayout.productSize,
       34,
       (s) => `700 ${s}px ${SANS_FONT}`,
-      tpl.heroColor,
-      'rgba(255,255,255,0.8)'
+      tpl.productColor || tpl.heroColor,
+      'rgba(255,252,245,0.85)'
     );
 
     drawFittedTextAt(
       ctx,
       dealLine,
       CANVAS_WIDTH / 2,
-      layout.dealY,
+      activeLayout.dealY,
       CANVAS_WIDTH - 120,
-      layout.dealSize,
+      activeLayout.dealSize,
       34,
       (s) => `900 ${s}px ${SANS_FONT}`,
-      tpl.heroColor,
-      'rgba(255,255,255,0.8)'
+      tpl.dealColor || tpl.heroColor,
+      'rgba(255,252,245,0.85)'
     );
 
     drawAutoFittedStory(ctx, {
       text: values.background,
       placeholder: '（請於表單輸入客戶背景）',
       xCenter: CANVAS_WIDTH / 2,
-      startY: layout.bgY,
+      startY: activeLayout.bgY,
       maxWidth: 1040,
-      maxHeight: layout.bgMaxH,
+      maxHeight: activeLayout.bgMaxH,
       minSize: 34,
       maxSize: 52,
       lineHeightRatio: 1.34,
       color: tpl.bodyColor,
     });
 
+    // 醫療險底圖下半部插畫細節較多，加上極柔和半透明米白霧面底襯確保閱讀清晰
+    if (tpl.keyBackdrop) {
+      const boxW = 1040;
+      const boxX = (CANVAS_WIDTH - boxW) / 2;
+      const boxY = activeLayout.keyY - 22;
+      const boxH = activeLayout.keyMaxH + 34;
+      ctx.save();
+      ctx.fillStyle = tpl.keyBackdrop;
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxW, boxH, 22);
+      ctx.fill();
+      if (tpl.keyBackdropBorder) {
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = tpl.keyBackdropBorder;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     const finalKeySize = drawAutoFittedStory(ctx, {
       text: values.key,
       placeholder: '（請於表單輸入成交關鍵）',
       xCenter: CANVAS_WIDTH / 2,
-      startY: layout.keyY,
+      startY: activeLayout.keyY,
       maxWidth: 980,
-      maxHeight: layout.keyMaxH,
+      maxHeight: activeLayout.keyMaxH,
       minSize: 32,
       maxSize: 56,
       sizeOffset: keyOffset,

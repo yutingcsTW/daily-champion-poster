@@ -36,7 +36,7 @@ function renderPoster() {
   const { finalKeySize } = drawPosterToCanvas(canvas, ctx, previewImage, {
     templateId: currentTemplate,
     values: getFormValues(),
-    layout: DEFAULT_LAYOUT,
+    layout: DEFAULT_LAYOUTS[currentTemplate] || DEFAULT_LAYOUT,
     keyOffset,
     onNeedRedraw: renderPoster,
   });
