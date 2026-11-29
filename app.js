@@ -65,6 +65,61 @@ function clearFields() {
   });
 }
 
+function renderQuickChips(tplId) {
+  const cfg = QUICK_CHIPS[tplId] || QUICK_CHIPS.usd;
+  const productBox = document.getElementById('productChips');
+  const termBox = document.getElementById('termChips');
+  const productList = document.getElementById('productList');
+
+  if (productBox) {
+    productBox.innerHTML = '';
+    cfg.products.forEach((name) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip-btn';
+      btn.dataset.product = name;
+      btn.textContent = name;
+      btn.addEventListener('click', () => {
+        fields.product.value = name;
+        syncProductChips();
+        renderPoster();
+      });
+      productBox.appendChild(btn);
+    });
+  }
+
+  if (productList) {
+    productList.innerHTML = '';
+    const defaultProduct = SAMPLES[tplId] ? SAMPLES[tplId].product : '';
+    const allOptions = Array.from(new Set([defaultProduct, ...cfg.products].filter(Boolean)));
+    allOptions.forEach((name) => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      productList.appendChild(opt);
+    });
+  }
+
+  if (termBox) {
+    termBox.innerHTML = '';
+    cfg.terms.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip-btn term-chip';
+      btn.dataset.term = item.value;
+      btn.textContent = item.label;
+      btn.addEventListener('click', () => {
+        fields.term.value = item.value;
+        syncTermChips();
+        renderPoster();
+      });
+      termBox.appendChild(btn);
+    });
+  }
+
+  syncProductChips();
+  syncTermChips();
+}
+
 function syncProductChips() {
   const val = (fields.product.value || '').trim();
   document.querySelectorAll('.chip-btn[data-product]').forEach((btn) => {
@@ -95,11 +150,28 @@ function downloadPoster(format) {
 
 document.querySelectorAll('.tpl-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
+    const nextTemplate = btn.dataset.template;
+    if (nextTemplate === currentTemplate) return;
+    const prevSample = SAMPLES[currentTemplate];
+    const nextSample = SAMPLES[nextTemplate];
+
     document
       .querySelectorAll('.tpl-btn')
       .forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
-    currentTemplate = btn.dataset.template;
+    currentTemplate = nextTemplate;
+
+    // 切換模版時帶入該模版的商品、年期、預設成交關鍵與範例保費
+    fields.product.value = nextSample.product;
+    fields.term.value = nextSample.term;
+    if (!fields.premium.value.trim() || fields.premium.value.trim() === prevSample.premium) {
+      fields.premium.value = nextSample.premium;
+    }
+    if (!fields.key.value.trim() || fields.key.value.trim() === prevSample.key) {
+      fields.key.value = nextSample.key;
+    }
+
+    renderQuickChips(currentTemplate);
     renderPoster();
   });
 });
@@ -108,22 +180,6 @@ Object.values(fields).forEach((el) => {
   el.addEventListener('input', () => {
     if (el === fields.product) syncProductChips();
     if (el === fields.term) syncTermChips();
-    renderPoster();
-  });
-});
-
-document.querySelectorAll('.chip-btn[data-product]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    fields.product.value = btn.dataset.product;
-    syncProductChips();
-    renderPoster();
-  });
-});
-
-document.querySelectorAll('.term-chip').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    fields.term.value = btn.dataset.term;
-    syncTermChips();
     renderPoster();
   });
 });
@@ -177,8 +233,7 @@ document
   .addEventListener('click', () => downloadPoster('jpeg'));
 
 applySample(currentTemplate);
-syncProductChips();
-syncTermChips();
+renderQuickChips(currentTemplate);
 renderPoster();
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => {
