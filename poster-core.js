@@ -216,13 +216,14 @@ function drawAutoFittedStory(ctx, {
   sizeOffset = 0,
   lineHeightRatio = 1.44,
   color,
+  align = 'center',
 }) {
   const safeText = (text || '').trim();
   ctx.save();
-  ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
 
   if (!safeText) {
+    ctx.textAlign = 'center';
     ctx.font = `500 32px ${SANS_FONT}`;
     ctx.fillStyle = '#94A3B8';
     ctx.fillText(placeholder, xCenter, startY + 10);
@@ -255,10 +256,12 @@ function drawAutoFittedStory(ctx, {
     visibleLines[maxLines - 1] = last + '…';
   }
 
+  ctx.textAlign = align;
+  const drawX = align === 'left' ? xCenter - maxWidth / 2 : xCenter;
   ctx.font = `500 ${finalSize}px ${SANS_FONT}`;
   ctx.fillStyle = color;
   visibleLines.forEach((line, idx) => {
-    ctx.fillText(line, xCenter, startY + idx * lineHeight);
+    ctx.fillText(line, drawX, startY + idx * lineHeight);
   });
 
   ctx.restore();
@@ -371,6 +374,7 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
       sizeOffset: keyOffset,
       lineHeightRatio: 1.44,
       color: tpl.bodyColor,
+      align: 'left',
     });
 
     previewImage.src = canvas.toDataURL('image/png');
@@ -513,6 +517,7 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
     sizeOffset: keyOffset,
     lineHeightRatio: 1.44,
     color: tpl.bodyColor,
+    align: 'left',
   });
 
   previewImage.src = canvas.toDataURL('image/png');
