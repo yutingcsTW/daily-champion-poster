@@ -123,9 +123,9 @@ const DEFAULT_LAYOUTS = {
     dealY: 736,
     dealSize: 70,
     bgY: 912,
-    bgMaxH: 138,
-    keyY: 1176,
-    keyMaxH: 440,
+    bgMaxH: 112,
+    keyY: 1146,
+    keyMaxH: 465,
   },
 };
 
@@ -343,22 +343,24 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
   if (bgImg) {
     ctx.drawImage(bgImg, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-    // 醫療險底圖：將原本的「成交關鍵」標題與金線往下移，增加客戶背景留白並讓整體重心更穩
+    // 醫療險底圖：將原本的「成交關鍵」標題與金線適度下移並完整修淨底色
     if (templateId === 'medical' && !customBgImg) {
       ctx.save();
-      const patchGrad = ctx.createLinearGradient(320, 0, 920, 0);
-      patchGrad.addColorStop(0, 'rgb(248, 240, 220)');
+      const patchGrad = ctx.createLinearGradient(250, 0, 1030, 0);
+      patchGrad.addColorStop(0, 'rgba(248, 240, 220, 0)');
+      patchGrad.addColorStop(0.06, 'rgb(248, 240, 220)');
       patchGrad.addColorStop(0.5, 'rgb(248, 239, 222)');
-      patchGrad.addColorStop(1, 'rgb(245, 236, 219)');
+      patchGrad.addColorStop(0.94, 'rgb(245, 236, 219)');
+      patchGrad.addColorStop(1, 'rgba(245, 236, 219, 0)');
       ctx.fillStyle = patchGrad;
-      // 覆蓋舊「成交關鍵」文字（避開左側城堡與右側雲朵）
-      ctx.fillRect(430, 956, 380, 96);
-      // 覆蓋舊金線
-      ctx.fillRect(260, 1064, 720, 20);
+      // 完整覆蓋舊「成交關鍵」文字（原範圍 y=992..1055）
+      ctx.fillRect(460, 984, 320, 84);
+      // 完整覆蓋舊金線（左右柔邊過渡，避免露出殘線或切到城堡）
+      ctx.fillRect(250, 1062, 780, 24);
       ctx.restore();
 
-      const newKeyTitleY = activeLayout.keyY - 82;
-      const newKeyLineY = activeLayout.keyY - 38;
+      const newKeyTitleY = activeLayout.keyY - 78;
+      const newKeyLineY = activeLayout.keyY - 36;
       drawFittedTextAt(
         ctx,
         '成交關鍵',
