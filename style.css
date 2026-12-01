@@ -256,7 +256,7 @@ body {
 #previewImage {
   width: auto;
   max-width: 100%;
-  max-height: calc(100vh - 190px);
+  max-height: calc(100vh - 236px);
   height: auto;
   border-radius: 6px;
   box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
@@ -272,10 +272,58 @@ body {
 }
 
 .download-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.share-btn {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 10px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  background: #0f766e;
+  color: #ffffff;
+  transition: background-color 0.15s, transform 0.05s;
+}
+
+.share-btn:hover {
+  background: #0d5f59;
+}
+
+.share-btn:active {
+  transform: scale(0.99);
+}
+
+.download-sub-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 6px;
+}
+
+.compact-dl-btn {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid var(--border);
+  transition: background-color 0.15s, transform 0.05s;
+}
+
+.compact-dl-btn:hover {
+  background: #e2e8f0;
+}
+
+.compact-dl-btn:active {
+  transform: scale(0.99);
 }
 
 .primary-btn,

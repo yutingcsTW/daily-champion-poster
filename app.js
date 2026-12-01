@@ -148,6 +148,48 @@ function downloadPoster(format) {
   link.click();
 }
 
+async function sharePoster() {
+  const tpl = TEMPLATES[currentTemplate];
+  const namePart = (fields.name.value || '未命名').trim();
+  const fileName = `${tpl.title}_${namePart}.png`;
+  const statusEl = document.getElementById('shareStatus');
+
+  const showShareMsg = (msg) => {
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    setTimeout(() => {
+      statusEl.textContent = '';
+    }, 3000);
+  };
+
+  try {
+    const blob = await new Promise((resolve) =>
+      canvas.toBlob(resolve, 'image/png')
+    );
+    if (!blob) {
+      downloadPoster('png');
+      return;
+    }
+
+    const file = new File([blob], fileName, { type: 'image/png' });
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: `${tpl.title} ${namePart}`.trim(),
+      });
+      return;
+    }
+
+    // 瀏覽器不支援直接分享檔案時，自動改為下載 PNG
+    downloadPoster('png');
+    showShareMsg('此瀏覽器不支援系統分享，已直接為您下載 PNG 圖片');
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    downloadPoster('png');
+    showShareMsg('分享失敗，已改為下載 PNG 圖片');
+  }
+}
+
 document.querySelectorAll('.tpl-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     const nextTemplate = btn.dataset.template;
@@ -223,6 +265,11 @@ document.getElementById('btnUpdatePoster').addEventListener('click', () => {
       .scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 });
+
+const btnSharePoster = document.getElementById('btnSharePoster');
+if (btnSharePoster) {
+  btnSharePoster.addEventListener('click', sharePoster);
+}
 
 document
   .getElementById('btnDownloadPng')

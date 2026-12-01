@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=15" />
 </head>
 <body>
   <header class="topbar">
@@ -145,18 +145,24 @@
       <p class="mobile-tip">📱 手機使用者也可直接「長按上方海報圖片」儲存到相簿後傳送至 LINE。</p>
 
       <div class="download-actions">
-        <button type="button" id="btnDownloadPng" class="primary-btn">
-          ⬇️ 下載 PNG（推薦・文字最清晰）
+        <button type="button" id="btnSharePoster" class="share-btn">
+          📤 分享圖片（傳 LINE / 存相簿）
         </button>
-        <button type="button" id="btnDownloadJpg" class="secondary-btn">
-          下載 JPG（檔案較小）
-        </button>
+        <div class="download-sub-row">
+          <button type="button" id="btnDownloadPng" class="compact-dl-btn">
+            ⬇️ 下載 PNG
+          </button>
+          <button type="button" id="btnDownloadJpg" class="compact-dl-btn">
+            下載 JPG
+          </button>
+        </div>
+        <span id="shareStatus" class="update-status" aria-live="polite"></span>
       </div>
     </section>
   </main>
 
-  <script src="assets/bg-data.js?v=14"></script>
-  <script src="poster-core.js?v=14"></script>
-  <script src="app.js?v=14"></script>
+  <script src="assets/bg-data.js?v=15"></script>
+  <script src="poster-core.js?v=15"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>
