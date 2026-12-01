@@ -17,6 +17,8 @@ const fields = {
 
 const keySizeSlider = document.getElementById('fieldKeySizeOffset');
 const keySizeBadge = document.getElementById('keySizeBadge');
+const heroSizeSlider = document.getElementById('fieldHeroSizeOffset');
+const heroSizeBadge = document.getElementById('heroSizeBadge');
 
 function getFormValues() {
   return {
@@ -33,17 +35,24 @@ function getFormValues() {
 
 function renderPoster() {
   const keyOffset = Number(keySizeSlider ? keySizeSlider.value : 0) || 0;
-  const { finalKeySize } = drawPosterToCanvas(canvas, ctx, previewImage, {
+  const heroOffset = Number(heroSizeSlider ? heroSizeSlider.value : 0) || 0;
+  const { finalKeySize, finalHeroSize } = drawPosterToCanvas(canvas, ctx, previewImage, {
     templateId: currentTemplate,
     values: getFormValues(),
     layout: DEFAULT_LAYOUTS[currentTemplate] || DEFAULT_LAYOUT,
     keyOffset,
+    heroOffset,
     onNeedRedraw: renderPoster,
   });
 
   if (keySizeBadge) {
     keySizeBadge.textContent =
       keyOffset === 0 ? `自動 (${finalKeySize}px)` : `${finalKeySize}px`;
+  }
+  if (heroSizeBadge) {
+    const sizeVal = finalHeroSize || (DEFAULT_LAYOUTS[currentTemplate] || DEFAULT_LAYOUT).heroSize + heroOffset;
+    heroSizeBadge.textContent =
+      heroOffset === 0 ? `預設 (${sizeVal}px)` : `${sizeVal}px`;
   }
 }
 
@@ -234,6 +243,18 @@ const btnResetKeySize = document.getElementById('btnResetKeySize');
 if (btnResetKeySize && keySizeSlider) {
   btnResetKeySize.addEventListener('click', () => {
     keySizeSlider.value = '0';
+    renderPoster();
+  });
+}
+
+if (heroSizeSlider) {
+  heroSizeSlider.addEventListener('input', renderPoster);
+}
+
+const btnResetHeroSize = document.getElementById('btnResetHeroSize');
+if (btnResetHeroSize && heroSizeSlider) {
+  btnResetHeroSize.addEventListener('click', () => {
+    heroSizeSlider.value = '0';
     renderPoster();
   });
 }

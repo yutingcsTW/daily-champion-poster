@@ -14,9 +14,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=15" />
+  <link rel="stylesheet" href="style.css?v=16" />
 </head>
 <body>
+  <div class="top-notice">
+    💡 建議網址複製到瀏覽器另外開啟使用，部分手機會擋 LINE 內建瀏覽器的照片儲存功能。
+  </div>
   <header class="topbar">
     <div class="topbar-inner">
       <h1>🏆 日冠軍海報產生器</h1>
@@ -121,6 +124,20 @@
           <input type="range" id="fieldKeySizeOffset" min="-12" max="16" step="1" value="0" />
         </div>
 
+        <details class="subtle-details">
+          <summary>進階微調：通訊處＋姓名文字大小</summary>
+          <div class="slider-control subtle-slider">
+            <div class="slider-header">
+              <span>通訊處＋姓名字體</span>
+              <div class="slider-meta">
+                <span id="heroSizeBadge" class="size-badge">預設 (104px)</span>
+                <button type="button" id="btnResetHeroSize" class="mini-reset-btn">重設預設</button>
+              </div>
+            </div>
+            <input type="range" id="fieldHeroSizeOffset" min="-30" max="24" step="2" value="0" />
+          </div>
+        </details>
+
         <div class="form-submit-row">
           <button type="button" id="btnUpdatePoster" class="primary-btn update-btn">
             ✨ 確認更新海報
@@ -161,8 +178,8 @@
     </section>
   </main>
 
-  <script src="assets/bg-data.js?v=15"></script>
-  <script src="poster-core.js?v=15"></script>
-  <script src="app.js?v=15"></script>
+  <script src="assets/bg-data.js?v=16"></script>
+  <script src="poster-core.js?v=16"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

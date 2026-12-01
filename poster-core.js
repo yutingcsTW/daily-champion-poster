@@ -321,11 +321,13 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
   layout,
   customBgImg = null,
   keyOffset = 0,
+  heroOffset = 0,
   onNeedRedraw,
 }) {
   const tpl = TEMPLATES[templateId];
   const activeLayout = layout || DEFAULT_LAYOUTS[templateId] || DEFAULT_LAYOUT;
   const bgImg = getBgImage(tpl, customBgImg, onNeedRedraw);
+  const effectiveHeroSize = Math.max(48, Math.min(136, activeLayout.heroSize + heroOffset));
 
   const dateVal = (values.date || '').trim();
   const branchStr = formatBranch(values.branch);
@@ -397,7 +399,7 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
       CANVAS_WIDTH / 2,
       activeLayout.heroY,
       CANVAS_WIDTH - 100,
-      activeLayout.heroSize,
+      effectiveHeroSize,
       44,
       (s) => `900 ${s}px ${SERIF_FONT}`,
       tpl.heroColor,
@@ -478,7 +480,7 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
     });
 
     previewImage.src = canvas.toDataURL('image/png');
-    return { finalKeySize };
+    return { finalKeySize, finalHeroSize: effectiveHeroSize };
   }
 
   // 尚無正式底圖時（醫療險測試版）
