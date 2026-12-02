@@ -89,7 +89,7 @@ const QUICK_CHIPS = {
     ],
   },
   medical: {
-    products: ['元氣樂活', '健康樂活', '享安心', '享順心'],
+    products: ['元氣樂活', '健康樂活', '享安心', '享順心', '樂活雙享'],
     terms: [
       { value: '10', label: '10年期' },
       { value: '20', label: '20年期' },
