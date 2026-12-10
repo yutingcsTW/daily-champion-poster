@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=16" />
+  <link rel="stylesheet" href="style.css?v=18" />
 </head>
 <body>
   <div class="top-notice">
@@ -65,10 +65,20 @@
         </div>
 
         <div class="form-row two-col">
-          <label class="field">
-            <span>姓名</span>
+          <div class="field">
+            <label for="fieldName"><span>姓名</span></label>
             <input type="text" id="fieldName" placeholder="例：陳佳穎" maxlength="20" />
-          </label>
+            <div class="mini-slider-control">
+              <div class="mini-slider-header">
+                <span>字體大小</span>
+                <div class="slider-meta">
+                  <span id="heroSizeBadge" class="size-badge">預設 (104px)</span>
+                  <button type="button" id="btnResetHeroSize" class="mini-reset-btn">重設</button>
+                </div>
+              </div>
+              <input type="range" id="fieldHeroSizeOffset" min="-30" max="24" step="2" value="0" />
+            </div>
+          </div>
           <label class="field">
             <span>商品名稱</span>
             <input type="text" id="fieldProduct" list="productList" placeholder="例：鑫長鴻" maxlength="36" />
@@ -123,20 +133,6 @@
           </div>
           <input type="range" id="fieldKeySizeOffset" min="-12" max="16" step="1" value="0" />
         </div>
-
-        <details class="subtle-details">
-          <summary>進階微調：通訊處＋姓名文字大小</summary>
-          <div class="slider-control subtle-slider">
-            <div class="slider-header">
-              <span>通訊處＋姓名字體</span>
-              <div class="slider-meta">
-                <span id="heroSizeBadge" class="size-badge">預設 (104px)</span>
-                <button type="button" id="btnResetHeroSize" class="mini-reset-btn">重設預設</button>
-              </div>
-            </div>
-            <input type="range" id="fieldHeroSizeOffset" min="-30" max="24" step="2" value="0" />
-          </div>
-        </details>
 
         <div class="form-submit-row">
           <button type="button" id="btnUpdatePoster" class="primary-btn update-btn">
