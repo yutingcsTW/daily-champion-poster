@@ -300,9 +300,85 @@ document
   .getElementById('btnDownloadJpg')
   .addEventListener('click', () => downloadPoster('jpeg'));
 
+function initBrowserTipModal() {
+  const modal = document.getElementById('browserTipModal');
+  const urlInput = document.getElementById('modalUrlInput');
+  const copyBtn = document.getElementById('btnCopyUrl');
+  const closeBtn = document.getElementById('btnCloseTipModal');
+  const copyStatus = document.getElementById('modalCopyStatus');
+  if (!modal || !urlInput || !copyBtn || !closeBtn) return;
+
+  const isWebUrl =
+    window.location.protocol === 'http:' || window.location.protocol === 'https:';
+  const targetUrl = isWebUrl
+    ? `${window.location.origin}${window.location.pathname}`
+    : urlInput.value;
+  urlInput.value = targetUrl;
+
+  const closeModal = () => {
+    modal.hidden = true;
+    try {
+      sessionStorage.setItem('browser_tip_dismissed', '1');
+    } catch (err) {
+      // 忽略無痕模式或受限瀏覽器的 storage 例外
+    }
+  };
+
+  let dismissed = false;
+  try {
+    dismissed = sessionStorage.getItem('browser_tip_dismissed') === '1';
+  } catch (err) {
+    dismissed = false;
+  }
+  if (!dismissed) {
+    modal.hidden = false;
+  }
+
+  urlInput.addEventListener('click', () => {
+    urlInput.select();
+    urlInput.setSelectionRange(0, urlInput.value.length);
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    let copied = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(targetUrl);
+        copied = true;
+      } catch (err) {
+        copied = false;
+      }
+    }
+    if (!copied) {
+      try {
+        urlInput.focus();
+        urlInput.select();
+        urlInput.setSelectionRange(0, urlInput.value.length);
+        copied = document.execCommand('copy');
+      } catch (err) {
+        copied = false;
+      }
+    }
+    if (copyStatus) {
+      copyStatus.textContent = copied
+        ? '✅ 已複製網址！請貼到 Chrome / Safari 開啟'
+        : '請長按上方網址欄位手動複製';
+    }
+  });
+
+  closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+}
+
 applySample(currentTemplate);
 renderQuickChips(currentTemplate);
 renderPoster();
+initBrowserTipModal();
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => {
     renderPoster();

@@ -14,12 +14,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=24" />
+  <link rel="stylesheet" href="style.css?v=25" />
 </head>
 <body>
-  <div class="top-notice">
-    💡 建議網址複製到瀏覽器另外開啟使用，部分手機會擋 LINE 內建瀏覽器的照片儲存功能。
-  </div>
   <header class="topbar">
     <div class="topbar-inner">
       <h1>🏆 日冠軍海報產生器</h1>
@@ -176,8 +173,24 @@
     </section>
   </main>
 
-  <script src="assets/bg-data.js?v=24"></script>
-  <script src="poster-core.js?v=24"></script>
-  <script src="app.js?v=24"></script>
+  <!-- 提醒使用外部瀏覽器開啟的跳出視窗 -->
+  <div id="browserTipModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="browserTipTitle" hidden>
+    <div class="modal-card">
+      <h3 id="browserTipTitle">💡 建議使用外部瀏覽器開啟</h3>
+      <p class="modal-desc">
+        部分手機在 LINE 內建瀏覽器中會擋住照片儲存或分享功能，建議複製下方網址，改用 <strong>Safari</strong> 或 <strong>Chrome</strong> 開啟使用。
+      </p>
+      <input type="text" id="modalUrlInput" class="modal-url-input" readonly value="https://yutingcstw.github.io/daily-champion-poster/" aria-label="工具網址" />
+      <p id="modalCopyStatus" class="modal-copy-status" aria-live="polite"></p>
+      <div class="modal-actions">
+        <button type="button" id="btnCopyUrl" class="primary-btn">📋 一鍵複製網址</button>
+        <button type="button" id="btnCloseTipModal" class="secondary-btn">我知道了，繼續使用</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/bg-data.js?v=25"></script>
+  <script src="poster-core.js?v=25"></script>
+  <script src="app.js?v=25"></script>
 </body>
 </html>
