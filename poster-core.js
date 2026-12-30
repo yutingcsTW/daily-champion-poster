@@ -21,16 +21,21 @@ const TEMPLATES = {
     bannerBg: '#0E3A7A',
     bannerTextColor: '#FFFFFF',
     subLineColor: '#0E3A7A',
-    dateFontSize: 40,
+    dateFontSize: 54,
     heroColor: '#C81E2B',
     heroFont: SANS_FONT,
     productColor: '#0E3A7A',
     dealColor: '#B86B00',
     sectionTitleColor: '#0E3A7A',
+    sectionTitleSize: 54,
     dividerColor: '#E09F1F',
     bodyColor: '#1E293B',
+    bgMinSize: 40,
+    bgMaxSize: 58,
+    keyMinSize: 38,
+    keyMaxSize: 62,
     drawFullHeaderAndSections: true,
-    keyMaxWidth: 900,
+    keyMaxWidth: 960,
     keyBackdrop: null,
   },
   medical: {
@@ -104,17 +109,17 @@ const QUICK_CHIPS = {
 const DEFAULT_LAYOUTS = {
   usd: {
     dateX: 620,
-    dateY: 392,
-    heroY: 492,
-    heroSize: 102,
-    productY: 592,
-    productSize: 70,
-    dealY: 678,
-    dealSize: 64,
-    bgY: 828,
-    bgMaxH: 92,
-    keyY: 1026,
-    keyMaxH: 285,
+    dateY: 400,
+    heroY: 512,
+    heroSize: 116,
+    productY: 624,
+    productSize: 82,
+    dealY: 722,
+    dealSize: 76,
+    bgY: 888,
+    bgMaxH: 112,
+    keyY: 1112,
+    keyMaxH: 340,
   },
   medical: {
     dateX: 696,
@@ -330,7 +335,7 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
   const tpl = TEMPLATES[templateId];
   const activeLayout = layout || DEFAULT_LAYOUTS[templateId] || DEFAULT_LAYOUT;
   const bgImg = getBgImage(tpl, customBgImg, onNeedRedraw);
-  const effectiveHeroSize = Math.max(48, Math.min(136, activeLayout.heroSize + heroOffset));
+  const effectiveHeroSize = Math.max(48, Math.min(148, activeLayout.heroSize + heroOffset));
 
   const dateVal = (values.date || '').trim();
   const branchStr = formatBranch(values.branch);
@@ -454,29 +459,29 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
         ctx,
         '客戶背景',
         CANVAS_WIDTH / 2,
-        activeLayout.bgY - 60,
-        420,
-        44,
+        activeLayout.bgY - 68,
+        460,
+        tpl.sectionTitleSize || 44,
         30,
         (s) => `900 ${s}px ${SANS_FONT}`,
         tpl.sectionTitleColor,
         'rgba(255,255,255,0.9)'
       );
-      drawTaperedDivider(ctx, activeLayout.bgY - 24, 700, tpl.dividerColor);
+      drawTaperedDivider(ctx, activeLayout.bgY - 26, 740, tpl.dividerColor);
 
       drawFittedTextAt(
         ctx,
         '成交關鍵',
         CANVAS_WIDTH / 2,
-        activeLayout.keyY - 60,
-        420,
-        44,
+        activeLayout.keyY - 68,
+        460,
+        tpl.sectionTitleSize || 44,
         30,
         (s) => `900 ${s}px ${SANS_FONT}`,
         tpl.sectionTitleColor,
         'rgba(255,255,255,0.9)'
       );
-      drawTaperedDivider(ctx, activeLayout.keyY - 24, 700, tpl.dividerColor);
+      drawTaperedDivider(ctx, activeLayout.keyY - 26, 740, tpl.dividerColor);
     }
 
     drawAutoFittedStory(ctx, {
@@ -486,8 +491,8 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
       startY: activeLayout.bgY,
       maxWidth: 1040,
       maxHeight: activeLayout.bgMaxH,
-      minSize: 34,
-      maxSize: 52,
+      minSize: tpl.bgMinSize || 34,
+      maxSize: tpl.bgMaxSize || 52,
       lineHeightRatio: 1.34,
       color: tpl.bodyColor,
     });
@@ -518,8 +523,8 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
       startY: activeLayout.keyY,
       maxWidth: tpl.keyMaxWidth || 980,
       maxHeight: activeLayout.keyMaxH,
-      minSize: 32,
-      maxSize: 56,
+      minSize: tpl.keyMinSize || 32,
+      maxSize: tpl.keyMaxSize || 56,
       sizeOffset: keyOffset,
       lineHeightRatio: 1.44,
       color: tpl.bodyColor,
