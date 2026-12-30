@@ -126,7 +126,7 @@ const DEFAULT_LAYOUTS = {
     bgY: 888,
     bgMaxH: 112,
     keyY: 1112,
-    keyMaxH: 560,
+    keyMaxH: 608,
   },
   medical: {
     dateX: 620,
@@ -140,7 +140,7 @@ const DEFAULT_LAYOUTS = {
     bgY: 894,
     bgMaxH: 102,
     keyY: 1096,
-    keyMaxH: 580,
+    keyMaxH: 624,
   },
 };
 
@@ -241,8 +241,8 @@ function drawTaperedDivider(ctx, y, width, color) {
   ctx.restore();
 }
 
-function wrapLinesForWidth(ctx, text, maxWidth, fontSize) {
-  ctx.font = `500 ${fontSize}px ${SANS_FONT}`;
+function wrapLinesForWidth(ctx, text, maxWidth, fontSize, fontWeight = 500) {
+  ctx.font = `${fontWeight} ${fontSize}px ${SANS_FONT}`;
   const paragraphs = text.split(/\r?\n/);
   const lines = [];
 
@@ -279,8 +279,11 @@ function drawAutoFittedStory(ctx, {
   lineHeightRatio = 1.44,
   color,
   align = 'center',
+  fontWeight = 500,
   strokeColor = null,
   strokeWidth = 7,
+  softMist = false,
+  mistStartY = 1320,
 }) {
   const safeText = (text || '').trim();
   ctx.save();
@@ -297,7 +300,7 @@ function drawAutoFittedStory(ctx, {
 
   let autoSize = minSize;
   for (let s = maxSize; s >= minSize; s -= 2) {
-    const testLines = wrapLinesForWidth(ctx, safeText, maxWidth, s);
+    const testLines = wrapLinesForWidth(ctx, safeText, maxWidth, s, fontWeight);
     const totalH = testLines.length * (s * lineHeightRatio);
     if (totalH <= maxHeight) {
       autoSize = s;
@@ -307,22 +310,46 @@ function drawAutoFittedStory(ctx, {
 
   const finalSize = Math.max(22, Math.min(maxSize + 18, autoSize + sizeOffset));
   const lineHeight = Math.round(finalSize * lineHeightRatio);
-  const lines = wrapLinesForWidth(ctx, safeText, maxWidth, finalSize);
+  const lines = wrapLinesForWidth(ctx, safeText, maxWidth, finalSize, fontWeight);
   const maxLines = Math.max(1, Math.floor(maxHeight / lineHeight));
 
   const visibleLines = lines.slice(0, maxLines);
   if (lines.length > maxLines && visibleLines.length > 0) {
     let last = visibleLines[maxLines - 1];
-    ctx.font = `500 ${finalSize}px ${SANS_FONT}`;
+    ctx.font = `${fontWeight} ${finalSize}px ${SANS_FONT}`;
     while (last.length > 1 && ctx.measureText(last + '…').width > maxWidth) {
       last = last.slice(0, -1);
     }
     visibleLines[maxLines - 1] = last + '…';
   }
 
+  // 當文字延伸進入下方插畫區時，動態鋪上無框柔霧羽化遮罩，讓文字清晰又不生硬
+  const textBottom = startY + visibleLines.length * lineHeight;
+  if (softMist && textBottom > mistStartY) {
+    const veilTop = Math.max(startY - 16, mistStartY - 56);
+    const veilBottom = Math.min(CANVAS_HEIGHT - 12, textBottom + 24);
+    const veilX = xCenter - maxWidth / 2 - 36;
+    const veilW = maxWidth + 72;
+    const veilH = Math.max(40, veilBottom - veilTop);
+
+    ctx.save();
+    const grad = ctx.createLinearGradient(0, veilTop, 0, veilBottom);
+    grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+    grad.addColorStop(0.18, 'rgba(255, 255, 255, 0.82)');
+    grad.addColorStop(0.85, 'rgba(255, 255, 255, 0.85)');
+    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.shadowColor = 'rgba(255, 255, 255, 0.92)';
+    ctx.shadowBlur = 36;
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(veilX, veilTop, veilW, veilH, 36);
+    ctx.fill();
+    ctx.restore();
+  }
+
   ctx.textAlign = align;
   const drawX = align === 'left' ? xCenter - maxWidth / 2 : xCenter;
-  ctx.font = `500 ${finalSize}px ${SANS_FONT}`;
+  ctx.font = `${fontWeight} ${finalSize}px ${SANS_FONT}`;
   ctx.fillStyle = color;
   visibleLines.forEach((line, idx) => {
     const lineY = startY + idx * lineHeight;
@@ -512,7 +539,11 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
       lineHeightRatio: 1.44,
       color: tpl.bodyColor,
       align: 'left',
-      strokeColor: 'rgba(255, 255, 255, 0.92)',
+      fontWeight: 600,
+      strokeColor: 'rgba(255, 255, 255, 0.95)',
+      strokeWidth: 5,
+      softMist: true,
+      mistStartY: templateId === 'usd' ? 1360 : 1330,
     });
 
     previewImage.src = canvas.toDataURL('image/png');
