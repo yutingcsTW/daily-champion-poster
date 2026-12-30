@@ -35,7 +35,7 @@ const TEMPLATES = {
     keyMinSize: 38,
     keyMaxSize: 62,
     drawFullHeaderAndSections: true,
-    keyMaxWidth: 960,
+    keyMaxWidth: 1040,
     keyBackdrop: null,
   },
   medical: {
@@ -64,9 +64,9 @@ const TEMPLATES = {
     bgMinSize: 40,
     bgMaxSize: 58,
     keyMinSize: 38,
-    keyMaxSize: 60,
+    keyMaxSize: 62,
     drawFullHeaderAndSections: true,
-    keyMaxWidth: 960,
+    keyMaxWidth: 1040,
     keyBackdrop: null,
   },
 };
@@ -126,7 +126,7 @@ const DEFAULT_LAYOUTS = {
     bgY: 888,
     bgMaxH: 112,
     keyY: 1112,
-    keyMaxH: 340,
+    keyMaxH: 560,
   },
   medical: {
     dateX: 620,
@@ -140,7 +140,7 @@ const DEFAULT_LAYOUTS = {
     bgY: 894,
     bgMaxH: 102,
     keyY: 1096,
-    keyMaxH: 254,
+    keyMaxH: 580,
   },
 };
 
@@ -279,6 +279,8 @@ function drawAutoFittedStory(ctx, {
   lineHeightRatio = 1.44,
   color,
   align = 'center',
+  strokeColor = null,
+  strokeWidth = 7,
 }) {
   const safeText = (text || '').trim();
   ctx.save();
@@ -323,7 +325,14 @@ function drawAutoFittedStory(ctx, {
   ctx.font = `500 ${finalSize}px ${SANS_FONT}`;
   ctx.fillStyle = color;
   visibleLines.forEach((line, idx) => {
-    ctx.fillText(line, drawX, startY + idx * lineHeight);
+    const lineY = startY + idx * lineHeight;
+    if (strokeColor) {
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = strokeWidth;
+      ctx.strokeStyle = strokeColor;
+      ctx.strokeText(line, drawX, lineY);
+    }
+    ctx.fillText(line, drawX, lineY);
   });
 
   ctx.restore();
@@ -503,6 +512,7 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
       lineHeightRatio: 1.44,
       color: tpl.bodyColor,
       align: 'left',
+      strokeColor: 'rgba(255, 255, 255, 0.92)',
     });
 
     previewImage.src = canvas.toDataURL('image/png');
