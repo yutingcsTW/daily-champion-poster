@@ -9,7 +9,7 @@ const SERIF_FONT =
 const TEMPLATES = {
   usd: {
     id: 'usd',
-    title: '美元日冠軍',
+    title: '6P+日冠軍',
     bgImageSrc: 'assets/usd-bg.jpg',
     bannerText: '挑戰極限  •  超越自己  •  創造巔峰',
     subLinePrefix: '北二區域中心',
@@ -17,17 +17,20 @@ const TEMPLATES = {
     bgTop: '#BBDDF5',
     bgMid: '#FBF7EE',
     bgBottom: '#EAEFF5',
-    titleColor: '#0F2B5B',
-    bannerBg: '#0F2B5B',
+    titleColor: '#0E3A7A',
+    bannerBg: '#0E3A7A',
     bannerTextColor: '#FFFFFF',
-    subLineColor: '#B46914',
-    dateFontSize: 42,
-    heroColor: '#A8550A',
-    productColor: '#A8550A',
-    dealColor: '#A8550A',
-    sectionTitleColor: '#1E293B',
-    dividerColor: '#D9534F',
-    bodyColor: '#273444',
+    subLineColor: '#0E3A7A',
+    dateFontSize: 40,
+    heroColor: '#C81E2B',
+    heroFont: SANS_FONT,
+    productColor: '#0E3A7A',
+    dealColor: '#B86B00',
+    sectionTitleColor: '#0E3A7A',
+    dividerColor: '#E09F1F',
+    bodyColor: '#1E293B',
+    drawFullHeaderAndSections: true,
+    keyMaxWidth: 900,
     keyBackdrop: null,
   },
   medical: {
@@ -100,18 +103,18 @@ const QUICK_CHIPS = {
 
 const DEFAULT_LAYOUTS = {
   usd: {
-    dateX: 664,
-    dateY: 528,
-    heroY: 638,
-    heroSize: 104,
-    productY: 746,
-    productSize: 74,
-    dealY: 846,
-    dealSize: 70,
-    bgY: 1002,
-    bgMaxH: 146,
-    keyY: 1222,
-    keyMaxH: 470,
+    dateX: 620,
+    dateY: 392,
+    heroY: 492,
+    heroSize: 102,
+    productY: 592,
+    productSize: 70,
+    dealY: 678,
+    dealSize: 64,
+    bgY: 828,
+    bgMaxH: 92,
+    keyY: 1026,
+    keyMaxH: 285,
   },
   medical: {
     dateX: 696,
@@ -216,11 +219,11 @@ function drawTaperedDivider(ctx, y, width, color) {
   const xStart = (CANVAS_WIDTH - width) / 2;
   const xEnd = xStart + width;
   const grad = ctx.createLinearGradient(xStart, y, xEnd, y);
-  grad.addColorStop(0, 'rgba(217, 83, 79, 0)');
+  grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
   grad.addColorStop(0.2, color);
   grad.addColorStop(0.5, color);
   grad.addColorStop(0.8, color);
-  grad.addColorStop(1, 'rgba(217, 83, 79, 0)');
+  grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(xStart, y - 2, width, 4);
   ctx.restore();
@@ -378,7 +381,21 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
       drawTaperedDivider(ctx, newKeyLineY, 680, '#B89256');
     }
 
-    if (dateVal) {
+    if (tpl.drawFullHeaderAndSections) {
+      const subLine = `${tpl.subLinePrefix}  ${dateVal || '日期'}  ${tpl.subLineSuffix}`;
+      drawFittedTextAt(
+        ctx,
+        subLine,
+        activeLayout.dateX,
+        activeLayout.dateY,
+        CANVAS_WIDTH - 140,
+        tpl.dateFontSize || 40,
+        24,
+        (s) => `700 ${s}px ${SANS_FONT}`,
+        tpl.subLineColor,
+        'rgba(255,255,255,0.85)'
+      );
+    } else if (dateVal) {
       drawFittedTextAt(
         ctx,
         dateVal,
@@ -401,7 +418,7 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
       CANVAS_WIDTH - 100,
       effectiveHeroSize,
       44,
-      (s) => `900 ${s}px ${SERIF_FONT}`,
+      (s) => `900 ${s}px ${tpl.heroFont || SERIF_FONT}`,
       tpl.heroColor,
       'rgba(255,252,245,0.9)'
     );
@@ -431,6 +448,36 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
       tpl.dealColor || tpl.heroColor,
       'rgba(255,252,245,0.85)'
     );
+
+    if (tpl.drawFullHeaderAndSections) {
+      drawFittedTextAt(
+        ctx,
+        '客戶背景',
+        CANVAS_WIDTH / 2,
+        activeLayout.bgY - 60,
+        420,
+        44,
+        30,
+        (s) => `900 ${s}px ${SANS_FONT}`,
+        tpl.sectionTitleColor,
+        'rgba(255,255,255,0.9)'
+      );
+      drawTaperedDivider(ctx, activeLayout.bgY - 24, 700, tpl.dividerColor);
+
+      drawFittedTextAt(
+        ctx,
+        '成交關鍵',
+        CANVAS_WIDTH / 2,
+        activeLayout.keyY - 60,
+        420,
+        44,
+        30,
+        (s) => `900 ${s}px ${SANS_FONT}`,
+        tpl.sectionTitleColor,
+        'rgba(255,255,255,0.9)'
+      );
+      drawTaperedDivider(ctx, activeLayout.keyY - 24, 700, tpl.dividerColor);
+    }
 
     drawAutoFittedStory(ctx, {
       text: values.background,
@@ -469,7 +516,7 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
       placeholder: '（請於表單輸入成交關鍵）',
       xCenter: CANVAS_WIDTH / 2,
       startY: activeLayout.keyY,
-      maxWidth: 980,
+      maxWidth: tpl.keyMaxWidth || 980,
       maxHeight: activeLayout.keyMaxH,
       minSize: 32,
       maxSize: 56,
