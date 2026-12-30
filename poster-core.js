@@ -45,22 +45,29 @@ const TEMPLATES = {
     bannerText: '守護健康  •  專業陪伴  •  成就卓越',
     subLinePrefix: '北二區域中心',
     subLineSuffix: '成交分享',
-    bgTop: '#F8F0E3',
-    bgMid: '#FAF5EB',
-    bgBottom: '#EFE6D5',
-    titleColor: '#8F621B',
-    bannerBg: '#8C2D19',
+    bgTop: '#E6F5F1',
+    bgMid: '#FFFFFF',
+    bgBottom: '#DDF0EB',
+    titleColor: '#095246',
+    bannerBg: '#0B6E5C',
     bannerTextColor: '#FFFFFF',
-    subLineColor: '#5C3A21',
-    dateFontSize: 50,
-    heroColor: '#8C2D19',
-    productColor: '#7C4D17',
-    dealColor: '#7C4D17',
-    sectionTitleColor: '#3B281E',
-    dividerColor: '#B89256',
-    bodyColor: '#3B281E',
-    keyBackdrop: 'rgba(255, 250, 242, 0.82)',
-    keyBackdropBorder: 'rgba(184, 146, 86, 0.45)',
+    subLineColor: '#0B5D4E',
+    dateFontSize: 54,
+    heroColor: '#B84A1B',
+    heroFont: SANS_FONT,
+    productColor: '#0B5D4E',
+    dealColor: '#B06A00',
+    sectionTitleColor: '#0B5D4E',
+    sectionTitleSize: 54,
+    dividerColor: '#D99B26',
+    bodyColor: '#1E293B',
+    bgMinSize: 40,
+    bgMaxSize: 58,
+    keyMinSize: 38,
+    keyMaxSize: 62,
+    drawFullHeaderAndSections: true,
+    keyMaxWidth: 920,
+    keyBackdrop: null,
   },
 };
 
@@ -89,7 +96,7 @@ const SAMPLES = {
 
 const QUICK_CHIPS = {
   usd: {
-    products: ['鑫長鴻', '基富利', '美利盈家', '美利成臻'],
+    products: ['鑫長鴻', '基富利', '美利盈家', '美利成臻', '臻享退'],
     terms: [
       { value: '6', label: '6年' },
       { value: '10', label: '10年' },
@@ -122,18 +129,18 @@ const DEFAULT_LAYOUTS = {
     keyMaxH: 340,
   },
   medical: {
-    dateX: 696,
-    dateY: 407,
-    heroY: 524,
-    heroSize: 104,
-    productY: 636,
-    productSize: 74,
-    dealY: 736,
-    dealSize: 70,
-    bgY: 912,
-    bgMaxH: 112,
-    keyY: 1146,
-    keyMaxH: 465,
+    dateX: 620,
+    dateY: 422,
+    heroY: 528,
+    heroSize: 116,
+    productY: 634,
+    productSize: 82,
+    dealY: 726,
+    dealSize: 76,
+    bgY: 882,
+    bgMaxH: 108,
+    keyY: 1084,
+    keyMaxH: 280,
   },
 };
 
@@ -352,39 +359,6 @@ function drawPosterToCanvas(canvas, ctx, previewImage, {
 
   if (bgImg) {
     ctx.drawImage(bgImg, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-
-    // 醫療險底圖：將原本的「成交關鍵」標題與金線適度下移並完整修淨底色
-    if (templateId === 'medical' && !customBgImg) {
-      ctx.save();
-      const patchGrad = ctx.createLinearGradient(250, 0, 1030, 0);
-      patchGrad.addColorStop(0, 'rgba(248, 240, 220, 0)');
-      patchGrad.addColorStop(0.06, 'rgb(248, 240, 220)');
-      patchGrad.addColorStop(0.5, 'rgb(248, 239, 222)');
-      patchGrad.addColorStop(0.94, 'rgb(245, 236, 219)');
-      patchGrad.addColorStop(1, 'rgba(245, 236, 219, 0)');
-      ctx.fillStyle = patchGrad;
-      // 完整覆蓋舊「成交關鍵」文字（原範圍 y=992..1055）
-      ctx.fillRect(460, 984, 320, 84);
-      // 完整覆蓋舊金線（左右柔邊過渡，避免露出殘線或切到城堡）
-      ctx.fillRect(250, 1062, 780, 24);
-      ctx.restore();
-
-      const newKeyTitleY = activeLayout.keyY - 78;
-      const newKeyLineY = activeLayout.keyY - 36;
-      drawFittedTextAt(
-        ctx,
-        '成交關鍵',
-        CANVAS_WIDTH / 2,
-        newKeyTitleY,
-        420,
-        54,
-        36,
-        (s) => `900 ${s}px ${SANS_FONT}`,
-        '#FFFFFF',
-        '#3B281E'
-      );
-      drawTaperedDivider(ctx, newKeyLineY, 680, '#B89256');
-    }
 
     if (tpl.drawFullHeaderAndSections) {
       const subLine = `${tpl.subLinePrefix}  ${dateVal || '日期'}  ${tpl.subLineSuffix}`;
